@@ -1,0 +1,1914 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NCS Office Hotline</title>
+  <style>
+    body {
+      background: #f5f0e8;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .booth {
+      background: #073b78;
+      color: white;
+      max-width: 550px;
+      margin: auto;
+      padding: 35px;
+      border-radius: 20px;
+    }
+
+    button {
+      background: #ff6574;
+      border: none;
+      padding: 16px 28px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    #status {
+      margin-top: 20px;
+    }
+    textarea {
+  width: 90%;
+  height: 120px;
+  margin-top: 20px;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: none;
+  resize: vertical;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+/* CAMERA AND FILTER LAYOUT */
+
+.camera-layout {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 25px;
+  align-items: start;
+  margin-top: 25px;
+}
+
+.filter-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filter-button {
+  width: 100%;
+  min-height: 75px;
+  padding: 10px;
+  background: #ffffff;
+  color: #073b78;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.filter-button.selected {
+  border: 3px solid #ff6574;
+  background: #ffe4e7;
+}
+
+.filter-art {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: bold;
+  color: white;
+}
+
+.tech-art {
+  background: linear-gradient(135deg, #123d83, #36b5df);
+}
+
+.birthday-art {
+  background: linear-gradient(135deg, #ff6574, #ffbf78);
+}
+
+.afterhours-art {
+  background: linear-gradient(135deg, #542c91, #ed65d2);
+}
+
+.holiday-art {
+  background: linear-gradient(135deg, #16a7a0, #f4cf72);
+}
+
+.camera-preview {
+  min-width: 0;
+}
+
+.camera-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.camera-stage video {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+#filterPreview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.countdown-overlay {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: clamp(80px, 24vw, 140px);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.countdown-overlay[hidden] {
+  display: none;
+}
+
+#takePhotoButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+#photo {
+  display: none;
+  width: 100%;
+  height: auto;
+  margin-top: 20px;
+  border-radius: 12px;
+}
+
+#filterStatus {
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+#handStatus {
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.camera-heading {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.section-label {
+  font-size: 14px;
+  font-weight: bold;
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 30px 12px;
+  }
+
+  .booth {
+    padding: 20px;
+  }
+
+  .camera-layout {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 12px;
+  }
+
+  .filter-button {
+    min-height: 64px;
+    padding: 8px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .filter-art {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    font-size: 15px;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="booth">
+    <h1>OFFICE HOTLINE!</h1>
+    <h2>What's your most controversial office opinion?</h2>
+
+    <button onclick="startRecording()">
+      Tap to Speak
+    </button>
+
+    <p id="status">Ready when you are!</p>
+<textarea id="transcript" placeholder="Your message will appear here..."></textarea>
+<br><br>
+
+<button onclick="confirmMessage()">
+  Confirm Message
+</button>
+
+<p id="confirmation"></p>
+
+<div id="cameraSection" style="display: none; margin-top: 25px;">
+
+  <h2 class="camera-heading">Strike a pose!</h2>
+
+  <div class="camera-layout">
+
+    <!-- LEFT: FILTER OPTIONS -->
+    <div>
+      <p class="section-label">CHOOSE YOUR FILTER</p>
+
+      <div class="filter-grid">
+
+        <button class="filter-button" onclick="selectFilter('tech', this)">
+          <div class="filter-art tech-art">01</div>
+          Tech Wizard
+        </button>
+
+        <button class="filter-button" onclick="selectFilter('birthday', this)">
+          <div class="filter-art birthday-art">02</div>
+          Birthday Bash
+        </button>
+
+        <button class="filter-button" onclick="selectFilter('afterhours', this)">
+          <div class="filter-art afterhours-art">03</div>
+          After Hours
+        </button>
+
+        <button class="filter-button" onclick="selectFilter('holiday', this)">
+          <div class="filter-art holiday-art">04</div>
+          Out of Office
+        </button>
+
+      </div>
+
+      <p id="filterStatus">Choose a filter to get started!</p>
+    </div>
+
+    <!-- RIGHT: CAMERA -->
+    <div class="camera-preview">
+
+      <p class="section-label">CAMERA PREVIEW</p>
+
+      <div class="camera-stage">
+        <video id="camera" width="320" height="240" autoplay playsinline></video>
+        <canvas id="filterPreview" aria-hidden="true"></canvas>
+        <div id="countdownOverlay" class="countdown-overlay" aria-live="polite" hidden></div>
+      </div>
+
+      <br><br>
+
+      <button id="takePhotoButton" onclick="takePhoto()">Take Photo</button>
+      <p id="handStatus" aria-live="polite">
+        Hand tracking will load after the camera opens.
+      </p>
+      <p id="gestureStatus" aria-live="polite">No gesture detected</p>
+
+    </div>
+
+  </div>
+
+  <canvas id="photo" width="320" height="240"></canvas>
+
+</div>
+  </div>
+
+  <script>
+    function startRecording() {
+      const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) {
+        document.getElementById("status").textContent =
+          "Speech recognition is not supported in this browser.";
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      let recognitionHadError = false;
+      recognition.lang = "en-SG";
+      recognition.interimResults = true;
+
+      document.getElementById("status").textContent =
+        "Listening... Speak now!";
+
+      recognition.onresult = function(event) {
+        let words = "";
+
+        for (let i = 0; i < event.results.length; i++) {
+          words += event.results[i][0].transcript;
+        }
+
+document.getElementById("transcript").value = words;
+      };
+
+      recognition.onend = function() {
+        if (!recognitionHadError) {
+          document.getElementById("status").textContent =
+            "Recording finished!";
+        }
+      };
+
+      recognition.onerror = function(event) {
+        recognitionHadError = true;
+
+        const errorMessages = {
+          "audio-capture": "No microphone was found. Check your microphone connection.",
+          "network": "Speech recognition could not connect. Check your internet connection.",
+          "no-speech": "No speech was detected. Please try again.",
+          "not-allowed": "Microphone access was denied. Allow it in your browser settings.",
+          "service-not-allowed": "Speech recognition is blocked by your browser settings."
+        };
+
+        document.getElementById("status").textContent =
+          errorMessages[event.error] || "Speech recognition error: " + event.error;
+      };
+
+      try {
+        recognition.start();
+      } catch (error) {
+        recognitionHadError = true;
+        document.getElementById("status").textContent =
+          "Unable to start speech recognition: " + error.message;
+      }
+    }
+    function confirmMessage() {
+  const message = document.getElementById("transcript").value.trim();
+
+  if (message === "") {
+    document.getElementById("confirmation").textContent =
+      "Please record or type a message first!";
+    return;
+  }
+
+  document.getElementById("confirmation").textContent =
+    "Message confirmed! Get ready for your photo!";
+    document.getElementById("cameraSection").style.display = "block";
+startCamera();
+}
+let cameraStream;
+let selectedFilter = null;
+let countdownInProgress = false;
+let filterAnimationFrame = null;
+let handRecognizerPromise = null;
+let handRecognizer = null;
+let handTrackingFrame = null;
+let lastHandTrackingTime = 0;
+let lastHandTrackingVideoTime = -1;
+const HAND_GESTURE_CONFIDENCE_THRESHOLD = 0.65;
+const REQUIRED_STABLE_GESTURE_FRAMES = 4;
+const GESTURE_BURST_DURATION = 1.25;
+const CONFETTI_BURST_DURATION = 2.6;
+let candidateGesture = null;
+let candidateGestureFrames = 0;
+let currentGesture = null;
+let gestureEffectStartedAt = 0;
+
+async function startCamera() {
+  try {
+    const video = document.getElementById("camera");
+
+    if (cameraStream) {
+      video.srcObject = cameraStream;
+      startHandTracking(video);
+      return;
+    }
+
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: true
+    });
+
+    video.srcObject = cameraStream;
+    startHandTracking(video);
+
+  } catch (error) {
+    document.getElementById("confirmation").textContent =
+      "Unable to access camera. Please allow camera permissions.";
+  }
+}
+
+function startHandTracking(video) {
+  const status = document.getElementById("handStatus");
+
+  if (!handRecognizerPromise) {
+    status.textContent = "Loading hand-tracking model...";
+    handRecognizerPromise = loadHandRecognizer();
+  }
+
+  handRecognizerPromise
+    .then(recognizer => {
+      handRecognizer = recognizer;
+      status.textContent = "Hand tracking ready. Show one or two hands.";
+
+      if (handTrackingFrame === null) {
+        handTrackingFrame = requestAnimationFrame(() => trackHands(video));
+      }
+    })
+    .catch(error => {
+      handRecognizerPromise = null;
+      status.textContent = "Unable to load hand tracking: " + error.message;
+      console.error("MediaPipe hand tracking could not start:", error);
+    });
+}
+
+async function loadHandRecognizer() {
+  const { FilesetResolver, GestureRecognizer } = await import(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs"
+  );
+  const vision = await FilesetResolver.forVisionTasks(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm"
+  );
+
+  return GestureRecognizer.createFromOptions(vision, {
+    baseOptions: {
+      modelAssetPath: "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task"
+    },
+    runningMode: "VIDEO",
+    numHands: 2
+  });
+}
+
+function trackHands(video) {
+  handTrackingFrame = null;
+
+  if (!handRecognizer) {
+    return;
+  }
+
+  const now = performance.now();
+  const videoHasNewFrame = video.currentTime !== lastHandTrackingVideoTime;
+
+  if (
+    video.readyState >= 2 &&
+    videoHasNewFrame &&
+    now - lastHandTrackingTime >= 100
+  ) {
+    lastHandTrackingTime = now;
+    lastHandTrackingVideoTime = video.currentTime;
+
+    try {
+      const result = handRecognizer.recognizeForVideo(video, now);
+      const handCount = result.landmarks.length;
+      const handWord = handCount === 1 ? "hand" : "hands";
+
+      document.getElementById("handStatus").textContent =
+        handCount === 0
+          ? "Hand tracking ready. No hands detected yet."
+          : `Hand tracking ready. Detected ${handCount} ${handWord}.`;
+
+      updateGestureStatus(recognizePlannedGesture(result));
+    } catch (error) {
+      document.getElementById("handStatus").textContent =
+        "Hand tracking stopped: " + error.message;
+      console.error("MediaPipe hand tracking failed:", error);
+      return;
+    }
+  }
+
+  handTrackingFrame = requestAnimationFrame(() => trackHands(video));
+}
+
+function getConfidentGesture(result, handIndex) {
+  const category = result.gestures?.[handIndex]?.[0];
+
+  if (
+    !category ||
+    category.categoryName === "None" ||
+    typeof category.score !== "number" ||
+    category.score < HAND_GESTURE_CONFIDENCE_THRESHOLD
+  ) {
+    return null;
+  }
+
+  return category.categoryName;
+}
+
+function distanceBetweenLandmarks(first, second) {
+  return Math.hypot(first.x - second.x, first.y - second.y);
+}
+
+function hasCurledSupportingFingers(hand, handSize) {
+  const fingers = [
+    [12, 11, 9],
+    [16, 15, 13],
+    [20, 19, 17]
+  ];
+  const curledFingers = fingers.filter(([tip, middle, base]) => {
+    const tipDistance = distanceBetweenLandmarks(hand[tip], hand[base]);
+    const middleDistance = distanceBetweenLandmarks(hand[middle], hand[base]);
+    return tipDistance < middleDistance + handSize * 0.15;
+  });
+
+  return curledFingers.length >= 2;
+}
+
+function isHeartGesture(hands) {
+  if (hands.length !== 2 || hands.some(hand => hand.length < 21)) {
+    return false;
+  }
+
+  const [leftHand, rightHand] = [...hands].sort(
+    (first, second) => first[0].x - second[0].x
+  );
+  const leftHandSize = distanceBetweenLandmarks(leftHand[0], leftHand[9]);
+  const rightHandSize = distanceBetweenLandmarks(rightHand[0], rightHand[9]);
+  const averageHandSize = (leftHandSize + rightHandSize) / 2;
+
+  if (averageHandSize === 0) {
+    return false;
+  }
+
+  const indexTipGap = distanceBetweenLandmarks(leftHand[8], rightHand[8]);
+  const thumbTipGap = distanceBetweenLandmarks(leftHand[4], rightHand[4]);
+  const indexTipY = (leftHand[8].y + rightHand[8].y) / 2;
+  const thumbTipY = (leftHand[4].y + rightHand[4].y) / 2;
+  const heartHeight = thumbTipY - indexTipY;
+  const handsAreApart = rightHand[0].x - leftHand[0].x > averageHandSize;
+  const supportingFingersAreCurled =
+    hasCurledSupportingFingers(leftHand, leftHandSize) &&
+    hasCurledSupportingFingers(rightHand, rightHandSize);
+
+  return (
+    handsAreApart &&
+    supportingFingersAreCurled &&
+    indexTipGap < averageHandSize * 0.7 &&
+    thumbTipGap < averageHandSize * 0.7 &&
+    heartHeight > averageHandSize * 0.2 &&
+    heartHeight < averageHandSize * 1.5
+  );
+}
+
+function recognizePlannedGesture(result) {
+  const hands = result.landmarks;
+
+  if (hands.length === 2) {
+    if (isHeartGesture(hands)) {
+      return "heart";
+    }
+
+    const firstHandGesture = getConfidentGesture(result, 0);
+    const secondHandGesture = getConfidentGesture(result, 1);
+
+    if (firstHandGesture === "Victory" && secondHandGesture === "Victory") {
+      return "twoPeaceSigns";
+    }
+    if (firstHandGesture === "Thumb_Up" && secondHandGesture === "Thumb_Up") {
+      return "twoThumbsUp";
+    }
+    if (firstHandGesture === "Thumb_Down" && secondHandGesture === "Thumb_Down") {
+      return "twoThumbsDown";
+    }
+
+    return null;
+  }
+
+  if (hands.length !== 1) {
+    return null;
+  }
+
+  const gesture = getConfidentGesture(result, 0);
+
+  if (gesture === "Victory") {
+    return "peaceSign";
+  }
+  if (gesture === "Thumb_Up") {
+    return "thumbsUp";
+  }
+  if (gesture === "Thumb_Down") {
+    return "thumbsDown";
+  }
+
+  return null;
+}
+
+function updateGestureStatus(gesture) {
+  if (gesture === candidateGesture) {
+    candidateGestureFrames++;
+  } else {
+    candidateGesture = gesture;
+    candidateGestureFrames = 1;
+  }
+
+  if (
+    candidateGestureFrames < REQUIRED_STABLE_GESTURE_FRAMES ||
+    currentGesture === candidateGesture
+  ) {
+    return;
+  }
+
+  currentGesture = candidateGesture;
+  if (currentGesture !== null) {
+    gestureEffectStartedAt = performance.now() / 1000;
+  }
+  const gestureLabels = {
+    peaceSign: "One peace sign (Victory)",
+    twoPeaceSigns: "Two peace signs",
+    heart: "Heart shape",
+    thumbsUp: "One thumbs up (Thumb_Up)",
+    twoThumbsUp: "Two thumbs up",
+    thumbsDown: "One thumbs down (Thumb_Down)",
+    twoThumbsDown: "Two thumbs down"
+  };
+
+  document.getElementById("gestureStatus").textContent =
+    gestureLabels[currentGesture] || "No gesture detected";
+  startFilterAnimation();
+}
+
+async function takePhoto() {
+  if (countdownInProgress) {
+    return;
+  }
+
+  const video = document.getElementById("camera");
+  const canvas = document.getElementById("photo");
+
+  if (video.readyState < 2) {
+    document.getElementById("confirmation").textContent =
+      "The camera is still starting. Please try again in a moment.";
+    return;
+  }
+
+  const countdown = document.getElementById("countdownOverlay");
+  const button = document.getElementById("takePhotoButton");
+  countdownInProgress = true;
+  button.disabled = true;
+
+  try {
+    for (let number = 3; number > 0; number--) {
+      countdown.textContent = number;
+      countdown.hidden = false;
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+
+    countdown.hidden = true;
+
+    const captureTime = performance.now() / 1000;
+    const context = canvas.getContext("2d");
+
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    if (selectedFilter) {
+      drawFilterArtwork(
+        context,
+        canvas.width,
+        canvas.height,
+        selectedFilter,
+        captureTime
+      );
+    }
+    if (currentGesture) {
+      drawGestureArtwork(
+        context,
+        canvas.width,
+        canvas.height,
+        currentGesture,
+        captureTime
+      );
+    }
+    canvas.style.display = "block";
+
+    document.getElementById("confirmation").textContent =
+      "Photo captured! Looking good!";
+  } finally {
+    countdown.hidden = true;
+    button.disabled = false;
+    countdownInProgress = false;
+  }
+}
+
+function startFilterAnimation() {
+  if (filterAnimationFrame === null) {
+    filterAnimationFrame = requestAnimationFrame(drawFilterPreview);
+  }
+}
+
+function drawFilterPreview() {
+  filterAnimationFrame = null;
+
+  const video = document.getElementById("camera");
+  const overlay = document.getElementById("filterPreview");
+  const width = video.videoWidth || 320;
+  const height = video.videoHeight || 240;
+
+  if (overlay.width !== width || overlay.height !== height) {
+    overlay.width = width;
+    overlay.height = height;
+  }
+
+  const context = overlay.getContext("2d");
+  const time = performance.now() / 1000;
+  context.clearRect(0, 0, width, height);
+
+  if (selectedFilter) {
+    drawFilterArtwork(context, width, height, selectedFilter, time);
+  }
+  if (currentGesture) {
+    drawGestureArtwork(context, width, height, currentGesture, time);
+  }
+
+  const gestureElapsed = time - gestureEffectStartedAt;
+  const gestureIsAnimating = currentGesture === "twoPeaceSigns"
+    ? gestureElapsed < CONFETTI_BURST_DURATION
+    : currentGesture === "twoThumbsUp"
+      ? gestureElapsed < GESTURE_BURST_DURATION
+      : currentGesture !== null;
+
+  if (selectedFilter || gestureIsAnimating) {
+    filterAnimationFrame = requestAnimationFrame(drawFilterPreview);
+  }
+}
+
+function drawFilterArtwork(context, width, height, filter, time) {
+  context.save();
+  context.scale(width / 320, height / 240);
+
+  if (filter === "tech") {
+    drawTechWizard(context, time);
+  } else if (filter === "birthday") {
+    drawBirthdayBash(context, time);
+  } else if (filter === "afterhours") {
+    drawAfterHours(context, time);
+  } else if (filter === "holiday") {
+    drawOutOfOffice(context, time);
+  }
+
+  context.restore();
+}
+
+function roundedRectPath(context, x, y, width, height, radius) {
+  const corner = Math.min(radius, width / 2, height / 2);
+  context.beginPath();
+  context.moveTo(x + corner, y);
+  context.lineTo(x + width - corner, y);
+  context.quadraticCurveTo(x + width, y, x + width, y + corner);
+  context.lineTo(x + width, y + height - corner);
+  context.quadraticCurveTo(x + width, y + height, x + width - corner, y + height);
+  context.lineTo(x + corner, y + height);
+  context.quadraticCurveTo(x, y + height, x, y + height - corner);
+  context.lineTo(x, y + corner);
+  context.quadraticCurveTo(x, y, x + corner, y);
+  context.closePath();
+}
+
+function drawHolographicPanel(context, x, y, width, height, time) {
+  const float = Math.sin(time * 2 + x) * 2;
+  context.save();
+  context.translate(0, float);
+  roundedRectPath(context, x, y, width, height, 7);
+  const panelGradient = context.createLinearGradient(x, y, x + width, y + height);
+  panelGradient.addColorStop(0, "rgba(125, 245, 255, 0.56)");
+  panelGradient.addColorStop(0.45, "rgba(62, 90, 196, 0.58)");
+  panelGradient.addColorStop(1, "rgba(123, 61, 190, 0.7)");
+  context.fillStyle = panelGradient;
+  context.shadowColor = "#48dfff";
+  context.shadowBlur = 13;
+  context.fill();
+  context.shadowBlur = 0;
+  context.strokeStyle = "rgba(226, 255, 255, 0.9)";
+  context.lineWidth = 1;
+  context.stroke();
+  context.beginPath();
+  context.moveTo(x + 6, y + 7);
+  context.lineTo(x + width - 8, y + 7);
+  context.strokeStyle = "rgba(255, 255, 255, 0.75)";
+  context.stroke();
+
+  for (let row = 0; row < 3; row++) {
+    const barWidth = width * (0.38 + ((row * 7) % 4) * 0.1);
+    roundedRectPath(context, x + 7, y + 17 + row * 9, barWidth, 3, 1.5);
+    context.fillStyle = row === 1 ? "#c39cff" : "#7ff6ff";
+    context.shadowColor = context.fillStyle;
+    context.shadowBlur = 5;
+    context.fill();
+  }
+  context.restore();
+}
+
+function drawGlossyHeart(context, x, y, width, height, color, time, phase) {
+  const pulse = 1 + Math.sin(time * 3 + phase) * 0.06;
+  context.save();
+  context.translate(x, y + Math.sin(time * 1.8 + phase) * 4);
+  context.rotate(Math.sin(time * 1.4 + phase) * 0.08);
+  context.scale(pulse, pulse);
+  context.beginPath();
+  context.moveTo(0, height * 0.43);
+  context.bezierCurveTo(-width * 0.12, height * 0.28, -width * 0.52, height * 0.02, -width * 0.48, -height * 0.18);
+  context.bezierCurveTo(-width * 0.43, -height * 0.52, -width * 0.08, -height * 0.42, 0, -height * 0.16);
+  context.bezierCurveTo(width * 0.08, -height * 0.42, width * 0.43, -height * 0.52, width * 0.48, -height * 0.18);
+  context.bezierCurveTo(width * 0.52, height * 0.02, width * 0.12, height * 0.28, 0, height * 0.43);
+  context.closePath();
+  const heartGradient = context.createRadialGradient(-width * 0.2, -height * 0.28, 2, 0, 0, width * 0.65);
+  heartGradient.addColorStop(0, "#fff5f7");
+  heartGradient.addColorStop(0.22, "#ff8ba6");
+  heartGradient.addColorStop(0.7, color);
+  heartGradient.addColorStop(1, "#9d183f");
+  context.fillStyle = heartGradient;
+  context.shadowColor = "#ff557a";
+  context.shadowBlur = 13;
+  context.fill();
+  context.shadowBlur = 0;
+  context.strokeStyle = "rgba(255, 255, 255, 0.72)";
+  context.lineWidth = 1.2;
+  context.stroke();
+  context.beginPath();
+  context.ellipse(-width * 0.2, -height * 0.17, width * 0.09, height * 0.06, -0.5, 0, Math.PI * 2);
+  context.fillStyle = "rgba(255, 255, 255, 0.72)";
+  context.fill();
+  context.restore();
+}
+
+function drawThumbIcon(context, x, y, scale, isUp, time) {
+  const thumbGradient = context.createLinearGradient(x - 12, y - 18, x + 14, y + 16);
+  thumbGradient.addColorStop(0, isUp ? "#fff6be" : "#ffd0d8");
+  thumbGradient.addColorStop(0.28, isUp ? "#ffdc75" : "#ff8797");
+  thumbGradient.addColorStop(1, isUp ? "#e78c35" : "#d83962");
+
+  context.save();
+  context.translate(x, y);
+  context.scale(scale, isUp ? scale : -scale);
+  context.beginPath();
+  context.moveTo(-8, 12);
+  context.lineTo(-8, -1);
+  context.quadraticCurveTo(-8, -4, -5, -4);
+  context.lineTo(0, -4);
+  context.lineTo(4, -12);
+  context.quadraticCurveTo(6, -18, 10, -16);
+  context.quadraticCurveTo(13, -14, 11, -8);
+  context.lineTo(10, -4);
+  context.lineTo(15, -4);
+  context.quadraticCurveTo(18, -4, 17, 0);
+  context.lineTo(14, 10);
+  context.quadraticCurveTo(13, 13, 10, 13);
+  context.lineTo(-5, 13);
+  context.quadraticCurveTo(-8, 13, -8, 12);
+  context.closePath();
+  context.fillStyle = thumbGradient;
+  context.shadowColor = "rgba(31, 31, 67, 0.45)";
+  context.shadowBlur = 5;
+  context.fill();
+  context.shadowBlur = 0;
+  context.strokeStyle = "rgba(255, 255, 255, 0.82)";
+  context.lineWidth = 1.2;
+  context.stroke();
+  context.beginPath();
+  context.moveTo(-4, 0);
+  context.lineTo(-4, 9);
+  context.quadraticCurveTo(2, 11, 9, 10);
+  context.strokeStyle = `rgba(255, 255, 255, ${0.42 + Math.sin(time * 3) * 0.12})`;
+  context.lineWidth = 1.5;
+  context.stroke();
+  context.restore();
+}
+
+function drawThumbsBubble(context, x, y, isUp, time) {
+  const float = Math.sin(time * 2.2) * 4;
+  const bubbleWidth = 88;
+  const bubbleHeight = 78;
+  context.save();
+  context.translate(x, y + float);
+
+  const bubbleGradient = context.createLinearGradient(0, 0, bubbleWidth, bubbleHeight);
+  bubbleGradient.addColorStop(0, isUp ? "#9af4ed" : "#ffb6c0");
+  bubbleGradient.addColorStop(0.48, isUp ? "#42c9ca" : "#ff7086");
+  bubbleGradient.addColorStop(1, isUp ? "#247fa6" : "#bd3d68");
+  context.beginPath();
+  context.moveTo(23, bubbleHeight - 4);
+  context.lineTo(17, bubbleHeight + 9);
+  context.lineTo(39, bubbleHeight - 4);
+  context.closePath();
+  context.fillStyle = bubbleGradient;
+  context.shadowColor = isUp ? "rgba(25, 167, 193, 0.75)" : "rgba(212, 52, 94, 0.7)";
+  context.shadowBlur = 15;
+  context.fill();
+  context.strokeStyle = "rgba(255, 255, 255, 0.88)";
+  context.lineWidth = 1.5;
+  context.stroke();
+
+  roundedRectPath(context, 0, 0, bubbleWidth, bubbleHeight, 17);
+  context.fillStyle = bubbleGradient;
+  context.fill();
+  context.shadowBlur = 0;
+  context.strokeStyle = "rgba(255, 255, 255, 0.88)";
+  context.lineWidth = 1.5;
+  context.stroke();
+
+  const iconGradient = context.createRadialGradient(44, 37, 2, 44, 37, 34);
+  iconGradient.addColorStop(0, "rgba(255, 255, 255, 0.88)");
+  iconGradient.addColorStop(1, "rgba(255, 255, 255, 0.16)");
+  context.beginPath();
+  context.arc(44, 38, 31, 0, Math.PI * 2);
+  context.fillStyle = iconGradient;
+  context.fill();
+  drawThumbIcon(context, 44, 39, 1.28, isUp, time);
+  context.restore();
+}
+
+function drawGlossyCloud(context, x, y, scale, time) {
+  context.save();
+  context.translate(x, y + Math.sin(time * 1.2 + x) * 2);
+  context.scale(scale, scale);
+  context.beginPath();
+  context.moveTo(-38, 13);
+  context.bezierCurveTo(-49, 8, -46, -8, -34, -12);
+  context.bezierCurveTo(-31, -27, -12, -32, -2, -20);
+  context.bezierCurveTo(8, -39, 34, -32, 36, -12);
+  context.bezierCurveTo(52, -11, 54, 8, 40, 15);
+  context.lineTo(-31, 15);
+  context.closePath();
+  const cloudGradient = context.createLinearGradient(0, -32, 0, 17);
+  cloudGradient.addColorStop(0, "#f7fbff");
+  cloudGradient.addColorStop(0.35, "#c8d6e8");
+  cloudGradient.addColorStop(1, "#75839f");
+  context.fillStyle = cloudGradient;
+  context.shadowColor = "rgba(17, 31, 62, 0.55)";
+  context.shadowBlur = 12;
+  context.fill();
+  context.shadowBlur = 0;
+  context.strokeStyle = "rgba(255, 255, 255, 0.82)";
+  context.lineWidth = 1.5;
+  context.stroke();
+  context.beginPath();
+  context.ellipse(-15, -14, 10, 4, -0.4, 0, Math.PI * 2);
+  context.fillStyle = "rgba(255, 255, 255, 0.75)";
+  context.fill();
+  context.restore();
+}
+
+function drawGestureArtwork(context, width, height, gesture, time) {
+  context.save();
+  context.scale(width / 320, height / 240);
+
+  if (gesture === "peaceSign") {
+    for (const [x, phase, color] of [
+      [24, 0, "#ff6689"],
+      [56, 1.7, "#ffd46a"],
+      [264, 3.2, "#66d9ef"],
+      [296, 4.8, "#bc91ff"]
+    ]) {
+      const rise = (time * 44 + phase * 39) % 285;
+      drawBalloon(context, x, 266 - rise, color, time, phase, 1.3);
+    }
+  } else if (gesture === "twoPeaceSigns") {
+    drawConfettiBurst(context, time);
+  } else if (gesture === "heart") {
+    for (const [x, phase, size] of [
+      [24, 0, 28],
+      [63, 1.3, 21],
+      [257, 2.4, 25],
+      [296, 3.8, 30],
+      [42, 5.1, 18],
+      [278, 5.9, 23]
+    ]) {
+      const rise = (time * 33 + phase * 35) % 285;
+      drawGlossyHeart(context, x, 252 - rise, size, size * 0.85, "#ef3d68", time, phase);
+    }
+  } else if (gesture === "thumbsUp") {
+    drawThumbsBubble(context, 18, 52, true, time);
+  } else if (gesture === "twoThumbsUp") {
+    drawFireworks(context, time);
+  } else if (gesture === "thumbsDown") {
+    drawThumbsBubble(context, 184, 145, false, time);
+  } else if (gesture === "twoThumbsDown") {
+    drawStorm(context, time);
+  }
+
+  context.restore();
+}
+
+function drawSparkle(context, x, y, size, color, time, phase) {
+  const pulse = 0.7 + (Math.sin(time * 3 + phase) + 1) * 0.15;
+  context.save();
+  context.translate(x, y);
+  context.scale(pulse, pulse);
+  context.beginPath();
+  context.moveTo(0, -size);
+  context.quadraticCurveTo(size * 0.15, -size * 0.15, size, 0);
+  context.quadraticCurveTo(size * 0.15, size * 0.15, 0, size);
+  context.quadraticCurveTo(-size * 0.15, size * 0.15, -size, 0);
+  context.quadraticCurveTo(-size * 0.15, -size * 0.15, 0, -size);
+  context.fillStyle = color;
+  context.shadowColor = color;
+  context.shadowBlur = 9;
+  context.fill();
+  context.restore();
+}
+
+const PARTY_CONFETTI_COLORS = [
+  "#f1537a",
+  "#ffc94a",
+  "#32b9d1",
+  "#9270df",
+  "#50c987",
+  "#ff8c5a"
+];
+
+function drawConfettiPaper(context, x, y, shape, color, size, rotation, time, phase, opacity = 1) {
+  context.save();
+  context.translate(x, y);
+  context.rotate(rotation);
+  context.globalAlpha = opacity;
+  context.shadowColor = "rgba(31, 39, 67, 0.28)";
+  context.shadowBlur = 2;
+  context.shadowOffsetY = 1;
+
+  if (shape === "streamer") {
+    const length = size * 2.4;
+    const curl = Math.sin(time * 3 + phase) * size * 0.4;
+    const ribbonGradient = context.createLinearGradient(-size, -length / 2, size, length / 2);
+    ribbonGradient.addColorStop(0, "#fff8df");
+    ribbonGradient.addColorStop(0.3, color);
+    ribbonGradient.addColorStop(1, "rgba(56, 49, 93, 0.78)");
+    context.beginPath();
+    context.moveTo(-size * 0.25, -length / 2);
+    context.bezierCurveTo(size + curl, -length * 0.2, -size - curl, length * 0.2, size * 0.25, length / 2);
+    context.strokeStyle = ribbonGradient;
+    context.lineWidth = Math.max(2, size * 0.32);
+    context.lineCap = "round";
+    context.stroke();
+    context.beginPath();
+    context.moveTo(-size * 0.15, -length / 2 + 1);
+    context.bezierCurveTo(size * 0.7 + curl, -length * 0.2, -size * 0.7 - curl, length * 0.2, size * 0.15, length / 2 - 1);
+    context.strokeStyle = "rgba(255, 255, 255, 0.66)";
+    context.lineWidth = 0.8;
+    context.shadowBlur = 0;
+    context.stroke();
+  } else {
+    const width = shape === "square" ? size : size * 0.62;
+    const height = shape === "square" ? size : size * 1.55;
+    roundedRectPath(context, -width / 2, -height / 2, width, height, shape === "square" ? 1.2 : 1.5);
+    const paperGradient = context.createLinearGradient(-width / 2, -height / 2, width / 2, height / 2);
+    paperGradient.addColorStop(0, "#fff8df");
+    paperGradient.addColorStop(0.28, color);
+    paperGradient.addColorStop(1, "rgba(56, 49, 93, 0.78)");
+    context.fillStyle = paperGradient;
+    context.fill();
+    context.strokeStyle = "rgba(255, 255, 255, 0.62)";
+    context.lineWidth = 0.7;
+    context.stroke();
+    roundedRectPath(
+      context,
+      -width / 2 + 0.8,
+      -height / 2 + 1,
+      Math.max(1, width * 0.22),
+      height * 0.52,
+      0.8
+    );
+    context.fillStyle = "rgba(255, 255, 255, 0.62)";
+    context.shadowBlur = 0;
+    context.fill();
+  }
+
+  context.restore();
+}
+
+function drawBirthdayConfetti(context, time) {
+  for (let i = 0; i < 30; i++) {
+    const lane = i % 3;
+    const laneIndex = Math.floor(i / 3);
+    let x;
+    let y;
+
+    if (lane === 0) {
+      x = 14 + (laneIndex % 4) * 8 + Math.sin(time * 0.8 + i) * 3;
+      y = 14 + ((laneIndex * 21 + time * (7 + laneIndex % 3 * 2)) % 205);
+    } else if (lane === 1) {
+      x = 306 - (laneIndex % 4) * 8 + Math.sin(time * 0.8 + i) * 3;
+      y = 14 + ((laneIndex * 21 + time * (7 + laneIndex % 3 * 2)) % 205);
+    } else {
+      x = 72 + ((laneIndex * 23 + time * 3) % 176);
+      y = 14 + Math.sin(time * 0.8 + laneIndex) * 8;
+    }
+
+    const shape = i % 10 === 0 ? "streamer" : i % 4 === 0 ? "square" : "rectangle";
+    const size = 5 + (i % 4) * 0.7;
+    const rotation = time * (shape === "streamer" ? 0.45 : 0.7) + i * 0.48;
+    drawConfettiPaper(
+      context,
+      x,
+      y,
+      shape,
+      PARTY_CONFETTI_COLORS[i % PARTY_CONFETTI_COLORS.length],
+      size,
+      rotation,
+      time,
+      i
+    );
+  }
+}
+
+function drawConfettiBurst(context, time) {
+  const elapsed = time - gestureEffectStartedAt;
+  if (elapsed < 0 || elapsed > CONFETTI_BURST_DURATION) {
+    return;
+  }
+
+  const explosionDuration = 0.48;
+  const coastTime = Math.max(0, elapsed - explosionDuration);
+  const momentum = elapsed < explosionDuration
+    ? elapsed
+    : explosionDuration + (1 - Math.exp(-2 * coastTime)) / 2;
+  const gravity = 58;
+  const fadeIn = Math.min(1, elapsed / 0.04);
+  const fadeOut = Math.min(1, (CONFETTI_BURST_DURATION - elapsed) / 0.45);
+  const opacity = Math.max(0, fadeIn * fadeOut);
+  const pieceCount = 80;
+
+  for (let i = 0; i < pieceCount; i++) {
+    const source = i % 2;
+    const angle = i * 2.399963 + source * 0.51 + Math.sin(i * 12.9898) * 0.08;
+    const speed = 110 + (i * 37) % 112;
+    const distance = speed * momentum;
+    const originX = source === 0 ? 132 : 188;
+    const originY = 116 + ((i % 5) - 2) * 3;
+    const x = originX + Math.cos(angle) * distance;
+    const y = originY + Math.sin(angle) * distance + gravity * elapsed * elapsed / 2;
+    if (x < -8 || x > 328 || y < -12 || y > 248) {
+      continue;
+    }
+
+    const shape = i % 14 === 0 ? "streamer" : i % 4 === 0 ? "square" : "rectangle";
+    const size = 5 + (i % 5) * 0.75;
+    const spinDirection = i % 2 === 0 ? 1 : -1;
+    const rotation = i * 0.43 + spinDirection * (3 + (i % 6) * 0.75) * elapsed;
+    drawConfettiPaper(
+      context,
+      x,
+      y,
+      shape,
+      PARTY_CONFETTI_COLORS[i % PARTY_CONFETTI_COLORS.length],
+      size,
+      rotation,
+      time,
+      i,
+      opacity
+    );
+  }
+}
+
+function drawFireworks(context, time) {
+  const progress = (time - gestureEffectStartedAt) / GESTURE_BURST_DURATION;
+  if (progress < 0 || progress > 1) {
+    return;
+  }
+
+  const bursts = [
+    { x: 42, y: 66, color: "#64e8ff", phase: 0, size: 1 },
+    { x: 278, y: 66, color: "#ff71dc", phase: 0.8, size: 1 },
+    { x: 160, y: 3, color: "#ffd166", phase: 0.35, size: 0.4 }
+  ];
+  for (const burst of bursts) {
+    const radius = (14 + progress * 82) * burst.size;
+    const opacity = 1 - progress;
+    context.save();
+    context.globalAlpha = opacity;
+    for (let i = 0; i < 24; i++) {
+      const angle = (Math.PI * 2 * i) / 24 + burst.phase;
+      const innerRadius = radius * 0.48;
+      const outerRadius = radius + Math.sin(time * 15 + i) * 4;
+      const x1 = burst.x + Math.cos(angle) * innerRadius;
+      const y1 = burst.y + Math.sin(angle) * innerRadius;
+      const x2 = burst.x + Math.cos(angle) * outerRadius;
+      const y2 = burst.y + Math.sin(angle) * outerRadius;
+      context.beginPath();
+      context.moveTo(x1, y1);
+      context.lineTo(x2, y2);
+      context.strokeStyle = `rgba(255, 255, 255, ${opacity * 0.8})`;
+      context.lineWidth = 2.8;
+      context.shadowColor = burst.color;
+      context.shadowBlur = 8;
+      context.stroke();
+      context.beginPath();
+      context.arc(x2, y2, 3 + (1 - progress), 0, Math.PI * 2);
+      const sparkGradient = context.createRadialGradient(x2 - 1, y2 - 1, 0.5, x2, y2, 4);
+      sparkGradient.addColorStop(0, "#ffffff");
+      sparkGradient.addColorStop(0.4, burst.color);
+      sparkGradient.addColorStop(1, "rgba(255, 255, 255, 0)");
+      context.fillStyle = sparkGradient;
+      context.shadowBlur = 8;
+      context.fill();
+    }
+    context.beginPath();
+    context.arc(burst.x, burst.y, 5 + progress * 4, 0, Math.PI * 2);
+    context.fillStyle = `rgba(255, 255, 255, ${opacity * 0.8})`;
+    context.shadowColor = burst.color;
+    context.shadowBlur = 15;
+    context.fill();
+    context.restore();
+  }
+  context.shadowBlur = 0;
+}
+
+function drawStorm(context, time) {
+  drawGlossyCloud(context, 60, 53, 0.85, time);
+  drawGlossyCloud(context, 270, 58, 0.9, time + 1);
+  const rainX = [12, 30, 48, 66, 84, 100, 220, 236, 254, 272, 290, 308];
+  for (let i = 0; i < rainX.length; i++) {
+    const fall = (time * 110 + i * 37) % 220;
+    const x = rainX[i] + Math.sin(time * 2 + i) * 3;
+    const y = 78 + fall;
+    context.save();
+    context.translate(x, y);
+    context.rotate(0.16);
+    roundedRectPath(context, -1.5, -7, 3, 13, 1.5);
+    const rainGradient = context.createLinearGradient(-1, -7, 2, 6);
+    rainGradient.addColorStop(0, "rgba(227, 250, 255, 0.95)");
+    rainGradient.addColorStop(1, "rgba(75, 171, 224, 0.45)");
+    context.fillStyle = rainGradient;
+    context.shadowColor = "#8cdfff";
+    context.shadowBlur = 5;
+    context.fill();
+    context.restore();
+  }
+
+  const flash = Math.max(0, Math.sin(time * 2.2 + 0.6)) ** 16;
+  if (flash > 0.25) {
+    context.beginPath();
+    context.moveTo(63, 72);
+    context.lineTo(55, 87);
+    context.lineTo(62, 87);
+    context.lineTo(57, 101);
+    context.lineTo(72, 82);
+    context.lineTo(65, 82);
+    context.closePath();
+    context.fillStyle = `rgba(255, 236, 145, ${flash})`;
+    context.shadowColor = "#ffe88c";
+    context.shadowBlur = 12;
+    context.fill();
+    context.shadowBlur = 0;
+  }
+}
+
+function drawTechWizard(context, time) {
+  context.save();
+  const pulse = 0.65 + Math.sin(time * 3) * 0.2;
+  const frameGradient = context.createLinearGradient(0, 0, 320, 240);
+  frameGradient.addColorStop(0, `rgba(54, 220, 255, ${pulse})`);
+  frameGradient.addColorStop(0.5, "rgba(156, 100, 255, 0.8)");
+  frameGradient.addColorStop(1, "rgba(54, 220, 255, 0.7)");
+  context.strokeStyle = frameGradient;
+  context.lineWidth = 2;
+  context.shadowColor = "#36dcff";
+  context.shadowBlur = 14;
+  context.strokeRect(8, 8, 304, 224);
+  context.shadowBlur = 0;
+
+  context.strokeStyle = "rgba(155, 110, 255, 0.65)";
+  context.lineWidth = 1;
+  context.strokeRect(15, 15, 290, 210);
+
+  context.fillStyle = "rgba(42, 30, 104, 0.4)";
+  context.beginPath();
+  context.moveTo(12, 62);
+  context.lineTo(59, 73);
+  context.lineTo(59, 151);
+  context.lineTo(12, 166);
+  context.closePath();
+  context.fill();
+  context.strokeStyle = "rgba(128, 95, 255, 0.75)";
+  context.stroke();
+  context.beginPath();
+  context.moveTo(308, 62);
+  context.lineTo(261, 73);
+  context.lineTo(261, 151);
+  context.lineTo(308, 166);
+  context.closePath();
+  context.fill();
+  context.stroke();
+
+  drawHolographicPanel(context, 14, 91, 42, 48, time);
+  drawHolographicPanel(context, 264, 91, 42, 48, time + 1.2);
+
+  context.strokeStyle = "rgba(66, 223, 255, 0.38)";
+  context.lineWidth = 1;
+  for (let i = 1; i <= 6; i++) {
+    const y = 151 + i * i * 2;
+    context.beginPath();
+    context.moveTo(10, y);
+    context.lineTo(310, y);
+    context.stroke();
+  }
+  for (let i = -5; i <= 5; i++) {
+    context.beginPath();
+    context.moveTo(160 + i * 2, 151);
+    context.lineTo(160 + i * 31, 232);
+    context.stroke();
+  }
+
+  context.font = "bold 8px monospace";
+  context.textAlign = "center";
+  context.fillStyle = "#bba5ff";
+  context.fillText("NCS // HOLO-NET", 160, 27);
+  context.fillStyle = "#55edff";
+  context.fillText("SYSTEM ONLINE", 160, 39);
+
+  const codeLines = ["01 10", "{x:1}", "</>", "1011", "[::]", ">>_"];
+  const codeColumns = [23, 43, 277, 297];
+  context.font = "bold 9px monospace";
+  for (let column = 0; column < codeColumns.length; column++) {
+    context.textAlign = column < 2 ? "left" : "right";
+    context.fillStyle = column % 2 === 0
+      ? "rgba(73, 235, 255, 0.95)"
+      : "rgba(191, 133, 255, 0.95)";
+    for (let row = 0; row < codeLines.length; row++) {
+      const y = 78 + ((row * 29 + time * (18 + column * 3) + column * 17) % 92);
+      context.fillText(codeLines[(row + column) % codeLines.length], codeColumns[column], y);
+    }
+  }
+
+  const glitchStep = Math.floor(time * 12);
+  for (let i = 0; i < 5; i++) {
+    const y = 60 + ((glitchStep * (i + 2) + i * 31) % 157);
+    const length = 12 + ((glitchStep + i * 11) % 25);
+    context.fillStyle = i % 2 === 0
+      ? "rgba(62, 232, 255, 0.8)"
+      : "rgba(207, 103, 255, 0.8)";
+    context.fillRect(9, y, length, 2);
+    context.fillRect(311 - length, y + 5, length, 2);
+  }
+
+  const scanY = 48 + ((time * 38) % 142);
+  const scanGradient = context.createLinearGradient(62, scanY, 258, scanY);
+  scanGradient.addColorStop(0, "rgba(77, 219, 255, 0)");
+  scanGradient.addColorStop(0.5, "rgba(77, 219, 255, 0.4)");
+  scanGradient.addColorStop(1, "rgba(77, 219, 255, 0)");
+  context.fillStyle = scanGradient;
+  context.fillRect(62, scanY, 196, 2);
+
+  context.strokeStyle = "rgba(77, 219, 255, 0.9)";
+  context.beginPath();
+  context.arc(160, 54, 8 + Math.sin(time * 2) * 2, 0, Math.PI * 2);
+  context.moveTo(151, 54);
+  context.lineTo(169, 54);
+  context.moveTo(160, 45);
+  context.lineTo(160, 63);
+  context.stroke();
+  context.restore();
+}
+
+function drawBalloon(context, x, y, color, time, phase = 0, scale = 1) {
+  const bob = Math.sin(time * 2 + phase) * 4;
+  const balloonY = y + bob;
+
+  context.save();
+  context.translate(x, balloonY);
+  context.scale(scale, scale);
+  const balloonGradient = context.createRadialGradient(-4, -7, 2, 1, 0, 20);
+  balloonGradient.addColorStop(0, "#ffffff");
+  balloonGradient.addColorStop(0.18, color);
+  balloonGradient.addColorStop(0.72, color);
+  balloonGradient.addColorStop(1, "rgba(33, 47, 94, 0.9)");
+  context.beginPath();
+  context.ellipse(0, 0, 12, 16, -0.15, 0, Math.PI * 2);
+  context.fillStyle = balloonGradient;
+  context.shadowColor = "rgba(25, 37, 78, 0.45)";
+  context.shadowBlur = 7;
+  context.fill();
+  context.shadowBlur = 0;
+  context.strokeStyle = "rgba(255, 255, 255, 0.7)";
+  context.lineWidth = 1;
+  context.stroke();
+
+  context.beginPath();
+  context.moveTo(-3, 14);
+  context.lineTo(0, 20);
+  context.lineTo(3, 14);
+  context.closePath();
+  context.fillStyle = color;
+  context.strokeStyle = "rgba(255, 255, 255, 0.7)";
+  context.stroke();
+  context.fill();
+
+  context.beginPath();
+  context.moveTo(0, 20);
+  context.quadraticCurveTo(8, 31, -1, 43);
+  context.strokeStyle = "rgba(255, 255, 255, 0.88)";
+  context.lineWidth = 1;
+  context.stroke();
+  context.restore();
+}
+
+function drawBirthdayBash(context, time) {
+  context.save();
+  context.strokeStyle = "rgba(255, 210, 244, 0.9)";
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(0, 35);
+  context.bezierCurveTo(45, 70, 55, 5, 95, 35);
+  context.moveTo(320, 45);
+  context.bezierCurveTo(280, 80, 260, 8, 225, 38);
+  context.stroke();
+
+  drawBirthdayConfetti(context, time);
+
+  drawBalloon(context, 34, 72, "#ff718b", time);
+  drawBalloon(context, 286, 82, "#7bdff2", time + 1);
+  drawBalloon(context, 64, 115, "#ffd166", time + 2);
+  drawBalloon(context, 256, 128, "#bd8cff", time + 3);
+
+  const cakeBob = Math.sin(time * 1.8) * 2;
+  const cakeY = 176 + cakeBob;
+  const plateGradient = context.createLinearGradient(0, cakeY + 34, 0, cakeY + 53);
+  plateGradient.addColorStop(0, "#fff9e8");
+  plateGradient.addColorStop(0.55, "#ffc4d2");
+  plateGradient.addColorStop(1, "#b75b8e");
+  context.beginPath();
+  context.ellipse(160, cakeY + 45, 43, 8, 0, 0, Math.PI * 2);
+  context.fillStyle = plateGradient;
+  context.shadowColor = "rgba(42, 24, 76, 0.5)";
+  context.shadowBlur = 9;
+  context.fill();
+  context.shadowBlur = 0;
+  context.strokeStyle = "rgba(255, 255, 255, 0.8)";
+  context.stroke();
+
+  const lowerCakeGradient = context.createLinearGradient(127, cakeY + 24, 193, cakeY + 44);
+  lowerCakeGradient.addColorStop(0, "#ffb5c5");
+  lowerCakeGradient.addColorStop(0.45, "#ff718b");
+  lowerCakeGradient.addColorStop(1, "#c53d76");
+  roundedRectPath(context, 127, cakeY + 24, 66, 20, 6);
+  context.fillStyle = lowerCakeGradient;
+  context.shadowColor = "rgba(89, 36, 90, 0.45)";
+  context.shadowBlur = 6;
+  context.fill();
+  context.shadowBlur = 0;
+  context.strokeStyle = "rgba(255, 255, 255, 0.72)";
+  context.stroke();
+  roundedRectPath(context, 129, cakeY + 34, 62, 9, 4);
+  const icingGradient = context.createLinearGradient(0, cakeY + 34, 0, cakeY + 43);
+  icingGradient.addColorStop(0, "#fffdf1");
+  icingGradient.addColorStop(1, "#ffd8e2");
+  context.fillStyle = icingGradient;
+  context.fill();
+
+  const upperCakeGradient = context.createLinearGradient(132, cakeY + 9, 188, cakeY + 25);
+  upperCakeGradient.addColorStop(0, "#fff0a1");
+  upperCakeGradient.addColorStop(0.45, "#ffc84e");
+  upperCakeGradient.addColorStop(1, "#dc7a3a");
+  roundedRectPath(context, 132, cakeY + 9, 56, 16, 5);
+  context.fillStyle = upperCakeGradient;
+  context.shadowColor = "rgba(123, 66, 52, 0.4)";
+  context.shadowBlur = 4;
+  context.fill();
+  context.shadowBlur = 0;
+  context.strokeStyle = "rgba(255, 255, 255, 0.78)";
+  context.stroke();
+  roundedRectPath(context, 134, cakeY + 9, 52, 5, 3);
+  const topIcingGradient = context.createLinearGradient(0, cakeY + 9, 0, cakeY + 14);
+  topIcingGradient.addColorStop(0, "#ffffff");
+  topIcingGradient.addColorStop(1, "#dcb8ff");
+  context.fillStyle = topIcingGradient;
+  context.fill();
+
+  roundedRectPath(context, 137, cakeY, 46, 10, 5);
+  const frostingGradient = context.createLinearGradient(0, cakeY, 0, cakeY + 10);
+  frostingGradient.addColorStop(0, "#ffffff");
+  frostingGradient.addColorStop(1, "#ffc1dc");
+  context.fillStyle = frostingGradient;
+  context.fill();
+  context.strokeStyle = "rgba(255, 255, 255, 0.9)";
+  context.stroke();
+
+  for (const x of [149, 159, 169]) {
+    roundedRectPath(context, x, cakeY - 10, 3.5, 11, 1.5);
+    const candleGradient = context.createLinearGradient(x, cakeY - 10, x + 3, cakeY);
+    candleGradient.addColorStop(0, "#fff4b8");
+    candleGradient.addColorStop(0.5, "#ff8fc1");
+    candleGradient.addColorStop(1, "#9657c7");
+    context.fillStyle = candleGradient;
+    context.fill();
+    context.beginPath();
+    context.ellipse(x + 1.75, cakeY - 13, 3.3, 4.3, 0, 0, Math.PI * 2);
+    const flameGradient = context.createRadialGradient(x + 1.5, cakeY - 15, 1, x + 1.5, cakeY - 13, 5);
+    flameGradient.addColorStop(0, "#ffffff");
+    flameGradient.addColorStop(0.4, time % 1 < 0.5 ? "#ffe67b" : "#ff9f70");
+    flameGradient.addColorStop(1, "rgba(255, 124, 92, 0)");
+    context.fillStyle = flameGradient;
+    context.shadowColor = "#ffd166";
+    context.shadowBlur = 5;
+    context.fill();
+    context.shadowBlur = 0;
+  }
+  context.restore();
+}
+
+function drawMusicNote(context, x, y, scale, color, time, phase) {
+  const bob = Math.sin(time * 2.4 + phase) * 7;
+
+  context.save();
+  context.translate(x, y + bob);
+  context.rotate(Math.sin(time * 1.5 + phase) * 0.12);
+  context.scale(scale, scale);
+  const noteGradient = context.createLinearGradient(-5, -24, 16, 5);
+  noteGradient.addColorStop(0, "#ffffff");
+  noteGradient.addColorStop(0.25, color);
+  noteGradient.addColorStop(1, "#644da7");
+  context.fillStyle = noteGradient;
+  context.strokeStyle = noteGradient;
+  context.lineWidth = 4;
+  context.lineCap = "round";
+  context.shadowColor = color;
+  context.shadowBlur = 8;
+  context.beginPath();
+  context.ellipse(0, 0, 5, 3, -0.3, 0, Math.PI * 2);
+  context.fill();
+  context.beginPath();
+  context.moveTo(4, -1);
+  context.lineTo(4, -23);
+  context.quadraticCurveTo(15, -25, 16, -18);
+  context.stroke();
+  context.shadowBlur = 0;
+  context.beginPath();
+  context.ellipse(-1, -1, 1.5, 0.8, -0.3, 0, Math.PI * 2);
+  context.fillStyle = "rgba(255, 255, 255, 0.85)";
+  context.fill();
+  context.restore();
+}
+
+function drawAfterHours(context, time) {
+  context.save();
+
+  const pulse = 0.55 + Math.sin(time * 3) * 0.2;
+  const roomGlow = context.createLinearGradient(0, 100, 0, 240);
+  roomGlow.addColorStop(0, "rgba(102, 41, 183, 0)");
+  roomGlow.addColorStop(1, "rgba(102, 41, 183, 0.3)");
+  context.fillStyle = roomGlow;
+  context.fillRect(0, 0, 320, 240);
+
+  context.strokeStyle = `rgba(255, 67, 220, ${pulse})`;
+  context.lineWidth = 3;
+  context.shadowColor = "#ff43dc";
+  context.shadowBlur = 16;
+  context.strokeRect(8, 8, 304, 224);
+  context.shadowColor = "#49e7ff";
+  context.shadowBlur = 9;
+  context.strokeStyle = "rgba(73, 231, 255, 0.7)";
+  context.lineWidth = 1;
+  context.strokeRect(15, 15, 290, 210);
+  context.shadowBlur = 0;
+
+  const laserBeams = [
+    { startX: 0, startY: 165, targetX: 105 + Math.sin(time * 1.5) * 32, targetY: 54, color: "255, 57, 214" },
+    { startX: 320, startY: 158, targetX: 220 + Math.sin(time * 1.3 + 1) * 34, targetY: 67, color: "61, 232, 255" },
+    { startX: 18, startY: 240, targetX: 125 + Math.sin(time * 1.8 + 2) * 28, targetY: 130, color: "183, 92, 255" },
+    { startX: 302, startY: 240, targetX: 205 + Math.sin(time * 1.6 + 3) * 30, targetY: 120, color: "65, 255, 206" }
+  ];
+
+  context.save();
+  context.lineCap = "round";
+  for (const beam of laserBeams) {
+    context.beginPath();
+    context.moveTo(beam.startX, beam.startY);
+    context.lineTo(beam.targetX, beam.targetY);
+    context.strokeStyle = `rgba(${beam.color}, 0.82)`;
+    context.lineWidth = 2;
+    context.shadowColor = `rgb(${beam.color})`;
+    context.shadowBlur = 14;
+    context.stroke();
+  }
+  context.restore();
+
+  const ballX = 266;
+  const ballY = 56;
+  const radius = 34;
+  context.beginPath();
+  context.moveTo(ballX, 8);
+  context.lineTo(ballX, ballY - radius);
+  context.strokeStyle = "rgba(225, 238, 255, 0.85)";
+  context.lineWidth = 2;
+  context.stroke();
+
+  const gradient = context.createRadialGradient(ballX - 12, ballY - 15, 2, ballX, ballY, radius);
+  gradient.addColorStop(0, "#ffffff");
+  gradient.addColorStop(0.35, "#9fefff");
+  gradient.addColorStop(0.68, "#b48cff");
+  gradient.addColorStop(1, "#24164f");
+  context.beginPath();
+  context.arc(ballX, ballY, radius, 0, Math.PI * 2);
+  context.fillStyle = gradient;
+  context.shadowColor = "#bd8cff";
+  context.shadowBlur = 20;
+  context.fill();
+  context.shadowBlur = 0;
+
+  context.save();
+  context.beginPath();
+  context.arc(ballX, ballY, radius, 0, Math.PI * 2);
+  context.clip();
+  context.translate(ballX, ballY);
+  context.rotate(time * 1.5);
+  context.strokeStyle = "rgba(50, 37, 115, 0.7)";
+  context.lineWidth = 1.5;
+  for (let x = -30; x <= 30; x += 10) {
+    context.beginPath();
+    context.moveTo(x, -radius);
+    context.lineTo(x, radius);
+    context.stroke();
+  }
+  for (let y = -25; y <= 25; y += 10) {
+    context.beginPath();
+    context.moveTo(-radius, y);
+    context.lineTo(radius, y);
+    context.stroke();
+  }
+  context.beginPath();
+  context.ellipse(0, 0, Math.max(4, radius * Math.abs(Math.cos(time * 1.5))), radius, 0, 0, Math.PI * 2);
+  context.strokeStyle = "rgba(255, 255, 255, 0.9)";
+  context.lineWidth = 3;
+  context.stroke();
+  context.restore();
+
+  context.beginPath();
+  context.arc(ballX - 11, ballY - 13, 5, 0, Math.PI * 2);
+  context.fillStyle = "rgba(255, 255, 255, 0.9)";
+  context.fill();
+
+  drawMusicNote(context, 31, 98, 1.2, "#71f4ff", time, 0);
+  drawMusicNote(context, 87, 52, 1, "#ff72dc", time, 1.4);
+  drawMusicNote(context, 147, 126, 1.15, "#c89aff", time, 2.7);
+  drawMusicNote(context, 213, 106, 1, "#7dfff0", time, 3.5);
+  drawMusicNote(context, 302, 137, 1.1, "#ff8ae8", time, 4.1);
+
+  for (const groupX of [17, 273]) {
+    for (let i = 0; i < 5; i++) {
+      const barHeight = 8 + (Math.sin(time * 7 + i * 1.3) + 1) * 9;
+      context.fillStyle = i % 2 === 0 ? "#49e7ff" : "#ff43dc";
+      context.shadowColor = context.fillStyle;
+      context.shadowBlur = 8;
+      context.fillRect(groupX + i * 7, 222 - barHeight, 4, barHeight);
+    }
+  }
+  context.shadowBlur = 0;
+  context.restore();
+}
+
+function drawOutOfOffice(context, time) {
+  context.save();
+  context.translate(160, 240);
+  context.scale(0.82, 0.82);
+  context.translate(-160, -240);
+
+  context.lineCap = "round";
+
+  const sunX = 270;
+  const sunY = 52 + Math.sin(time * 1.2) * 2;
+  context.strokeStyle = "#fff0a1";
+  context.lineWidth = 4;
+  context.shadowColor = "#ffb84d";
+  context.shadowBlur = 11;
+  for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 4) {
+    context.beginPath();
+    context.moveTo(sunX + Math.cos(angle) * 37, sunY + Math.sin(angle) * 37);
+    context.lineTo(sunX + Math.cos(angle) * 47, sunY + Math.sin(angle) * 47);
+    context.stroke();
+  }
+  context.shadowBlur = 0;
+  context.beginPath();
+  context.arc(sunX, sunY, 31, 0, Math.PI * 2);
+  const sunGradient = context.createRadialGradient(sunX - 10, sunY - 12, 2, sunX, sunY, 35);
+  sunGradient.addColorStop(0, "#fffde0");
+  sunGradient.addColorStop(0.35, "#ffe17d");
+  sunGradient.addColorStop(0.78, "#ffb84d");
+  sunGradient.addColorStop(1, "#e67954");
+  context.fillStyle = sunGradient;
+  context.shadowColor = "rgba(255, 177, 80, 0.8)";
+  context.shadowBlur = 12;
+  context.fill();
+  context.shadowBlur = 0;
+  context.strokeStyle = "rgba(255, 255, 255, 0.75)";
+  context.lineWidth = 1.5;
+  context.stroke();
+
+  context.beginPath();
+  context.arc(sunX - 9, sunY - 9, 4, 0, Math.PI * 2);
+  context.fillStyle = "rgba(255, 248, 214, 0.85)";
+  context.fill();
+
+  const upperSandGradient = context.createLinearGradient(0, 178, 0, 220);
+  upperSandGradient.addColorStop(0, "#f5d896");
+  upperSandGradient.addColorStop(1, "#c98f63");
+  context.fillStyle = upperSandGradient;
+  context.beginPath();
+  context.moveTo(0, 184);
+  context.quadraticCurveTo(74, 173, 151, 185);
+  context.quadraticCurveTo(242, 197, 320, 178);
+  context.lineTo(320, 240);
+  context.lineTo(0, 240);
+  context.closePath();
+  context.fill();
+
+  const deepSway = Math.sin(time * 0.8) * 15;
+  const middleSway = Math.sin(time * 1.05 + 1.4) * 13;
+  const frontSway = Math.sin(time * 1.25 + 2.1) * 10;
+
+  const oceanGradient = context.createLinearGradient(0, 145, 0, 222);
+  oceanGradient.addColorStop(0, "rgba(24, 126, 157, 0.96)");
+  oceanGradient.addColorStop(1, "rgba(18, 83, 133, 0.98)");
+  context.fillStyle = oceanGradient;
+  context.beginPath();
+  context.moveTo(-12, 157 + deepSway * 0.35);
+  context.quadraticCurveTo(76 + deepSway, 140 + deepSway * 0.35, 164, 158 - deepSway * 0.3);
+  context.quadraticCurveTo(245 - deepSway, 177 + deepSway * 0.3, 332, 153 + deepSway * 0.25);
+  context.lineTo(332, 216);
+  context.lineTo(-12, 216);
+  context.closePath();
+  context.fill();
+
+  const middleWaveGradient = context.createLinearGradient(0, 160, 0, 220);
+  middleWaveGradient.addColorStop(0, "#80ead5");
+  middleWaveGradient.addColorStop(0.55, "#35b9bb");
+  middleWaveGradient.addColorStop(1, "#167b9c");
+  context.fillStyle = middleWaveGradient;
+  context.beginPath();
+  context.moveTo(-12, 178 + middleSway * 0.3);
+  context.quadraticCurveTo(83 - middleSway, 160 + middleSway * 0.35, 167, 180 - middleSway * 0.3);
+  context.quadraticCurveTo(253 + middleSway, 198 + middleSway * 0.3, 332, 174 + middleSway * 0.25);
+  context.lineTo(332, 218);
+  context.lineTo(-12, 218);
+  context.closePath();
+  context.fill();
+
+  const frontWaveGradient = context.createLinearGradient(0, 182, 0, 222);
+  frontWaveGradient.addColorStop(0, "#c3fff0");
+  frontWaveGradient.addColorStop(0.3, "#63ddcc");
+  frontWaveGradient.addColorStop(1, "#2199aa");
+  context.fillStyle = frontWaveGradient;
+  context.beginPath();
+  context.moveTo(-12, 195 + frontSway * 0.25);
+  context.quadraticCurveTo(72 + frontSway, 180 + frontSway * 0.35, 164, 197 - frontSway * 0.3);
+  context.quadraticCurveTo(246 - frontSway, 214 + frontSway * 0.3, 332, 191 + frontSway * 0.2);
+  context.lineTo(332, 220);
+  context.lineTo(-12, 220);
+  context.closePath();
+  context.fill();
+
+  context.strokeStyle = "rgba(232, 255, 247, 0.95)";
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(-8, 196 + frontSway * 0.25);
+  context.quadraticCurveTo(72 + frontSway, 180 + frontSway * 0.35, 164, 197 - frontSway * 0.3);
+  context.quadraticCurveTo(246 - frontSway, 214 + frontSway * 0.3, 328, 191 + frontSway * 0.2);
+  context.stroke();
+
+  context.strokeStyle = "rgba(193, 250, 239, 0.85)";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(-8, 174 + middleSway * 0.3);
+  context.quadraticCurveTo(83 - middleSway, 160 + middleSway * 0.35, 167, 180 - middleSway * 0.3);
+  context.quadraticCurveTo(253 + middleSway, 198 + middleSway * 0.3, 328, 174 + middleSway * 0.25);
+  context.stroke();
+
+  const lowerSandGradient = context.createLinearGradient(0, 215, 0, 240);
+  lowerSandGradient.addColorStop(0, "#fff0bc");
+  lowerSandGradient.addColorStop(1, "#dfa96e");
+  context.fillStyle = lowerSandGradient;
+  context.beginPath();
+  context.moveTo(0, 216);
+  context.quadraticCurveTo(87, 224 + frontSway * 0.2, 164, 216 - frontSway * 0.2);
+  context.quadraticCurveTo(241, 208, 320, 216);
+  context.lineTo(320, 240);
+  context.lineTo(0, 240);
+  context.closePath();
+  context.fill();
+
+  context.strokeStyle = "rgba(255, 247, 220, 0.9)";
+  context.lineWidth = 2;
+  for (const x of [44, 58, 72]) {
+    context.beginPath();
+    context.moveTo(x, 230);
+    context.quadraticCurveTo(x + 5, 221, x + 10, 230);
+    context.stroke();
+  }
+  for (const [shellX, shellY] of [[230, 229], [248, 234], [286, 225]]) {
+    context.beginPath();
+    context.ellipse(shellX, shellY, 5, 2.5, -0.25, 0, Math.PI * 2);
+    const shellGradient = context.createLinearGradient(shellX, shellY - 3, shellX, shellY + 3);
+    shellGradient.addColorStop(0, "#fff8de");
+    shellGradient.addColorStop(1, "#db9869");
+    context.fillStyle = shellGradient;
+    context.shadowColor = "rgba(105, 61, 43, 0.35)";
+    context.shadowBlur = 3;
+    context.fill();
+    context.shadowBlur = 0;
+  }
+
+  const trunkGradient = context.createLinearGradient(13, 0, 46, 0);
+  trunkGradient.addColorStop(0, "#5e3a32");
+  trunkGradient.addColorStop(0.45, "#cc9362");
+  trunkGradient.addColorStop(1, "#754431");
+  context.strokeStyle = trunkGradient;
+  context.lineWidth = 8;
+  context.lineCap = "round";
+  context.shadowColor = "rgba(42, 38, 42, 0.35)";
+  context.shadowBlur = 4;
+  context.beginPath();
+  context.moveTo(17, 222);
+  context.quadraticCurveTo(33, 155, 40, 92);
+  context.stroke();
+  context.shadowBlur = 0;
+  context.lineWidth = 2;
+  for (let y = 154; y < 218; y += 16) {
+    context.beginPath();
+    context.moveTo(22, y);
+    context.lineTo(34, y + 3);
+    context.stroke();
+  }
+
+  const leafGradient = context.createLinearGradient(4, 50, 80, 100);
+  leafGradient.addColorStop(0, "#8de47a");
+  leafGradient.addColorStop(0.48, "#328b5f");
+  leafGradient.addColorStop(1, "#145642");
+  context.strokeStyle = leafGradient;
+  context.lineWidth = 5;
+  context.lineCap = "round";
+  context.shadowColor = "rgba(12, 66, 54, 0.5)";
+  context.shadowBlur = 4;
+  const palmLeaves = [
+    [-39, -18], [-34, -47], [-13, -40], [5, -55],
+    [27, -43], [43, -30], [46, -8]
+  ];
+  for (const [dx, dy] of palmLeaves) {
+    context.beginPath();
+    context.moveTo(40, 94);
+    context.quadraticCurveTo(40 + dx * 0.45, 80 + dy * 0.5, 40 + dx, 94 + dy);
+    context.stroke();
+  }
+  context.shadowBlur = 0;
+  for (const [coconutX, coconutY] of [[35, 91], [43, 91], [40, 98]]) {
+    const coconutGradient = context.createRadialGradient(coconutX - 2, coconutY - 3, 1, coconutX, coconutY, 6);
+    coconutGradient.addColorStop(0, "#ffe0a2");
+    coconutGradient.addColorStop(0.5, "#a96846");
+    coconutGradient.addColorStop(1, "#553c3a");
+    context.beginPath();
+    context.arc(coconutX, coconutY, 4, 0, Math.PI * 2);
+    context.fillStyle = coconutGradient;
+    context.fill();
+  }
+
+  context.restore();
+}
+
+function selectFilter(filter, button) {
+  const isActive = selectedFilter === filter;
+
+  document.querySelectorAll(".filter-button").forEach(btn => {
+    btn.classList.remove("selected");
+  });
+
+  if (isActive) {
+    selectedFilter = null;
+
+    const overlay = document.getElementById("filterPreview");
+    const context = overlay.getContext("2d");
+    context.clearRect(0, 0, overlay.width, overlay.height);
+
+    document.getElementById("filterStatus").textContent =
+      "No filter selected.";
+    return;
+  }
+
+  button.classList.add("selected");
+  selectedFilter = filter;
+  startFilterAnimation();
+
+  document.getElementById("filterStatus").textContent =
+    "Selected: " + button.textContent.trim();
+}
+  </script>
+</body>
+</html>

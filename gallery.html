@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071d39">
+  <title>NCS Digital Photo Wall</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #071d39;
+      --blue: #073b78;
+      --coral: #ff6574;
+      --cream: #f5f0e8;
+      --muted: #aec1d6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(900px 540px at 88% 0%, rgba(35, 122, 184, 0.3), transparent 68%),
+        radial-gradient(700px 460px at 0% 50%, rgba(20, 72, 131, 0.28), transparent 70%),
+        var(--navy);
+    }
+
+    .wall-shell {
+      width: min(550px, calc(100% - 40px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 20px 0 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wall-header,
+    .brand,
+    .header-actions,
+    .hero,
+    .wall-heading,
+    .entry-heading,
+    .entry-footer {
+      display: flex;
+      align-items: center;
+    }
+
+    .wall-header {
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      gap: 13px;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      color: #ffffff;
+      background: linear-gradient(145deg, #ff8a91, var(--coral));
+      box-shadow: 0 8px 24px rgba(255, 101, 116, 0.25);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-copy {
+      display: grid;
+      gap: 4px;
+    }
+
+    .brand-copy strong {
+      font-size: 14px;
+      letter-spacing: 0.13em;
+    }
+
+    .brand-copy span {
+      color: #a7bdd3;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+    }
+
+    .header-actions {
+      align-items: flex-end;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .preview-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #dce8f4;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      white-space: nowrap;
+    }
+
+    .preview-status::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffc94a;
+      box-shadow: 0 0 10px rgba(255, 201, 74, 0.65);
+      content: "";
+    }
+
+    .booth-link {
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 12px;
+      color: #ffffff;
+      background: var(--coral);
+      box-shadow: 0 8px 20px rgba(255, 101, 116, 0.25);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+
+    .booth-link:hover,
+    .booth-link:focus-visible {
+      background: #e94e60;
+      transform: translateY(-2px);
+    }
+
+    .booth-link:focus-visible {
+      outline: 3px solid #ffd166;
+      outline-offset: 3px;
+    }
+
+    .hero {
+      justify-content: space-between;
+      gap: 18px;
+      padding: 28px 0 22px;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 12px;
+      color: #90d9e8;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.19em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 22px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--coral);
+      content: "";
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 7vw, 42px);
+      line-height: 0.99;
+      letter-spacing: -0.045em;
+    }
+
+    h1 span {
+      color: #ff9a9f;
+    }
+
+    .hero-copy {
+      max-width: 580px;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: clamp(14px, 3vw, 16px);
+      line-height: 1.45;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .wall-heading {
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 12px;
+    }
+
+    .wall-heading h2 {
+      margin: 0;
+      font-size: clamp(18px, 1.7vw, 24px);
+      letter-spacing: -0.02em;
+    }
+
+    .sample-label {
+      color: #a9bdd1;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-align: right;
+      text-transform: uppercase;
+    }
+
+    .gallery-viewport {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+
+    .gallery-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .gallery-track {
+      --gallery-gap: 12px;
+      --gallery-copy-gap: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gallery-copy-gap);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gallery-gap);
+    }
+
+    .gallery-grid-copy {
+      pointer-events: none;
+    }
+
+    .entry {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 19px;
+      color: #122e4b;
+      background: var(--cream);
+      box-shadow: 0 14px 36px rgba(0, 8, 24, 0.2);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    @media (hover: hover) {
+      .entry:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 42px rgba(0, 8, 24, 0.3);
+      }
+    }
+
+    .sample-photo {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1.8 / 1;
+      isolation: isolate;
+      background: linear-gradient(135deg, #287bac, #173a72);
+    }
+
+    .sample-photo::before {
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(5, 23, 45, 0.02) 45%, rgba(5, 23, 45, 0.32));
+      content: "";
+      pointer-events: none;
+    }
+
+    .sample-photo::after {
+      position: absolute;
+      z-index: 0;
+      top: -38%;
+      right: -8%;
+      width: 55%;
+      aspect-ratio: 1;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 0 24px rgba(255, 255, 255, 0.035);
+      content: "";
+    }
+
+    .scene-two {
+      background: linear-gradient(135deg, #ed9675, #744b8e 70%, #343d80);
+    }
+
+    .scene-three {
+      background: linear-gradient(135deg, #ffd36d, #6bbda9 72%, #277d91);
+    }
+
+    .scene-four {
+      background: linear-gradient(135deg, #54c4c6, #3579a7 65%, #40518f);
+    }
+
+    .scene-five {
+      background: linear-gradient(135deg, #b785d4, #ec8d9f 68%, #ecaa77);
+    }
+
+    .scene-six {
+      background: linear-gradient(135deg, #82d3e2, #5d8ec1 64%, #615a9a);
+    }
+
+    .scene-orb {
+      position: absolute;
+      z-index: 0;
+      bottom: -34%;
+      left: -9%;
+      width: 42%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 0 18px rgba(255, 255, 255, 0.04);
+    }
+
+    .portrait {
+      --skin: #dba17d;
+      --hair: #302129;
+      --hair-light: #62413a;
+      --shirt: #ff6574;
+      position: absolute;
+      z-index: 2;
+      bottom: -13%;
+      left: 50%;
+      width: 43%;
+      height: 91%;
+      transform: translateX(-50%);
+    }
+
+    .portrait-hair {
+      position: absolute;
+      z-index: 2;
+      top: 10%;
+      left: 16%;
+      width: 68%;
+      height: 38%;
+      border-radius: 50% 50% 40% 40%;
+      background: linear-gradient(125deg, var(--hair-light), var(--hair) 72%);
+      box-shadow: 0 8px 15px rgba(26, 22, 38, 0.24);
+    }
+
+    .portrait-hair::after {
+      position: absolute;
+      right: 4%;
+      bottom: 8%;
+      left: 4%;
+      height: 35%;
+      border-radius: 50% 50% 38% 30%;
+      background: var(--hair);
+      content: "";
+    }
+
+    .portrait-neck {
+      position: absolute;
+      z-index: 1;
+      top: 42%;
+      left: 40%;
+      width: 20%;
+      height: 24%;
+      border-radius: 0 0 12px 12px;
+      background: linear-gradient(90deg, var(--skin), #f0c1a0, var(--skin));
+    }
+
+    .portrait-face {
+      position: absolute;
+      z-index: 3;
+      top: 17%;
+      left: 24%;
+      width: 52%;
+      height: 43%;
+      border: 1px solid rgba(83, 49, 42, 0.12);
+      border-radius: 46% 46% 48% 48%;
+      background: linear-gradient(115deg, #f3c3a0, var(--skin) 52%, #b97860);
+      box-shadow: inset -7px -3px 10px rgba(94, 48, 41, 0.13);
+    }
+
+    .portrait-eye {
+      position: absolute;
+      top: 46%;
+      left: 27%;
+      width: 4px;
+      height: 5px;
+      border-radius: 50%;
+      background: #423139;
+      box-shadow: 19px 0 #423139;
+    }
+
+    .portrait-smile {
+      position: absolute;
+      top: 66%;
+      left: 42%;
+      width: 17%;
+      height: 8%;
+      border-bottom: 2px solid rgba(107, 48, 55, 0.72);
+      border-radius: 0 0 50% 50%;
+    }
+
+    .portrait-body {
+      position: absolute;
+      z-index: 2;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 45%;
+      border-radius: 48% 48% 0 0;
+      background: linear-gradient(110deg, color-mix(in srgb, var(--shirt), #263d75 25%), var(--shirt) 48%, color-mix(in srgb, var(--shirt), #ffffff 20%));
+      box-shadow: inset 0 12px 18px rgba(255, 255, 255, 0.12), 0 -7px 20px rgba(14, 33, 66, 0.16);
+    }
+
+    .person-two {
+      --skin: #b97658;
+      --hair: #241e2a;
+      --hair-light: #51403c;
+      --shirt: #34a9a3;
+      width: 45%;
+    }
+
+    .person-three {
+      --skin: #e8b993;
+      --hair: #533529;
+      --hair-light: #946247;
+      --shirt: #3c8b73;
+      width: 41%;
+    }
+
+    .person-four {
+      --skin: #8c5947;
+      --hair: #171d2c;
+      --hair-light: #41404a;
+      --shirt: #7663bd;
+      width: 45%;
+    }
+
+    .person-five {
+      --skin: #d39a78;
+      --hair: #34212d;
+      --hair-light: #75434a;
+      --shirt: #286ba2;
+      width: 42%;
+    }
+
+    .person-six {
+      --skin: #c88965;
+      --hair: #292b37;
+      --hair-light: #74717a;
+      --shirt: #e6a543;
+      width: 43%;
+    }
+
+    .sample-stamp {
+      position: absolute;
+      z-index: 5;
+      top: 12px;
+      left: 13px;
+      padding: 6px 9px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 999px;
+      color: #ffffff;
+      background: rgba(5, 25, 50, 0.46);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      backdrop-filter: blur(7px);
+    }
+
+    .entry-content {
+      padding: 12px 14px 11px;
+    }
+
+    .entry-heading {
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .entry-heading h3 {
+      overflow: hidden;
+      margin: 0;
+      color: #123759;
+      font-size: clamp(14px, 3vw, 17px);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .team-tag {
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      border-radius: 999px;
+      color: #24577c;
+      background: #e6eff4;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .entry-message {
+      min-height: 2.5em;
+      margin: 8px 0 10px;
+      color: #173a59;
+      font-size: clamp(13px, 2.8vw, 15px);
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+    }
+
+    .entry-reaction {
+      display: flex;
+      justify-content: flex-end;
+      margin: 0 0 8px;
+    }
+
+    .reaction-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 52px;
+      padding: 6px 9px;
+      border: 1px solid rgba(228, 91, 106, 0.24);
+      border-radius: 999px;
+      color: #e45b6a;
+      background: #ffffff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      transition: color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .reaction-button:hover,
+    .reaction-button:focus-visible {
+      border-color: #e45b6a;
+      outline: none;
+      transform: translateY(-1px);
+    }
+
+    .reaction-button:focus-visible {
+      box-shadow: 0 0 0 3px rgba(228, 91, 106, 0.22);
+    }
+
+    .reaction-button[aria-pressed="true"] {
+      color: #ffffff;
+      background: #e45b6a;
+    }
+
+    .reaction-button svg {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
+    }
+
+    .reaction-button[aria-pressed="true"] svg {
+      fill: currentColor;
+    }
+
+    .reaction-button.is-reacting svg {
+      animation: heart-pop 260ms ease-out;
+    }
+
+    @keyframes heart-pop {
+      50% {
+        transform: scale(1.28);
+      }
+    }
+
+    .entry-footer {
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(7, 59, 120, 0.12);
+      color: #60788d;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .entry-number {
+      color: #e45b6a;
+    }
+
+    .wall-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 19px;
+      color: #8199b3;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 1050px) {
+      .wall-shell {
+        width: min(550px, calc(100% - 40px));
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .wall-shell {
+        width: min(832px, calc(100% - 40px));
+      }
+
+      .gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .wall-shell {
+        width: min(550px, calc(100% - 40px));
+        padding-top: 16px;
+      }
+
+      .wall-header {
+        align-items: flex-start;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+      }
+
+      .brand-copy strong {
+        font-size: 11px;
+      }
+
+      .brand-copy span {
+        font-size: 9px;
+      }
+
+      .header-actions {
+        align-items: flex-end;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .preview-status {
+        padding: 8px 10px;
+        font-size: 9px;
+      }
+
+      .booth-link {
+        padding: 12px 14px;
+        font-size: 13px;
+      }
+
+      .hero {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        padding: 24px 0 18px;
+      }
+
+      .gallery-track {
+        --gallery-gap: 14px;
+      }
+
+      .sample-photo {
+        aspect-ratio: 1.8 / 1;
+      }
+
+      .entry-content {
+        padding: 10px 11px 9px;
+      }
+
+      .entry-message {
+        min-height: 0;
+        font-size: 13px;
+      }
+
+      .wall-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .sample-label {
+        text-align: left;
+      }
+
+      .wall-footer {
+        flex-direction: column;
+        padding: 14px 2px 6px;
+        font-size: 9px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .entry-message {
+        font-size: 14px;
+      }
+    }
+
+    @media (min-width: 421px) and (max-height: 750px) {
+      .wall-shell {
+        padding-top: 10px;
+        padding-bottom: 5px;
+      }
+
+      .brand {
+        gap: 10px;
+      }
+
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+        font-size: 12px;
+      }
+
+      .brand-copy {
+        gap: 3px;
+      }
+
+      .brand-copy strong {
+        font-size: 10px;
+      }
+
+      .brand-copy span {
+        font-size: 8px;
+      }
+
+      .header-actions {
+        gap: 6px;
+      }
+
+      .preview-status {
+        gap: 6px;
+        padding: 6px 8px;
+        font-size: 8px;
+      }
+
+      .booth-link {
+        padding: 10px 12px;
+        font-size: 12px;
+      }
+
+      .hero {
+        align-items: center;
+        flex-direction: row;
+        gap: 10px;
+        padding: 14px 0 12px;
+      }
+
+      .eyebrow {
+        gap: 6px;
+        margin-bottom: 6px;
+        font-size: 8px;
+        letter-spacing: 0.13em;
+      }
+
+      h1 {
+        font-size: 30px;
+      }
+
+      .hero-copy {
+        margin-top: 6px;
+        font-size: 12px;
+        line-height: 1.3;
+      }
+
+      .wall-heading {
+        align-items: center;
+        flex-direction: row;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .wall-heading h2 {
+        font-size: 16px;
+      }
+
+      .sample-label {
+        font-size: 8px;
+        text-align: right;
+      }
+
+      .gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .gallery-track {
+        --gallery-gap: 8px;
+      }
+
+      .sample-photo {
+        aspect-ratio: 2.2 / 1;
+      }
+
+      .sample-stamp {
+        top: 6px;
+        left: 6px;
+        padding: 4px 6px;
+        font-size: 7px;
+      }
+
+      .entry {
+        border-radius: 13px;
+      }
+
+      .entry-content {
+        padding: 8px;
+      }
+
+      .entry-heading {
+        gap: 4px;
+      }
+
+      .entry-heading h3 {
+        font-size: 13px;
+      }
+
+      .team-tag {
+        padding: 4px 6px;
+        font-size: 8px;
+      }
+
+      .entry-message {
+        min-height: 0;
+        margin: 5px 0 6px;
+        font-size: 12px;
+        line-height: 1.2;
+      }
+
+      .entry-reaction {
+        margin-bottom: 5px;
+      }
+
+      .reaction-button {
+        min-width: 44px;
+        padding: 5px 7px;
+        font-size: 10px;
+      }
+
+      .reaction-button svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .entry-footer {
+        flex-wrap: wrap;
+        gap: 4px;
+        padding-top: 6px;
+        font-size: 7px;
+        letter-spacing: 0.03em;
+      }
+
+      .wall-footer {
+        flex-direction: row;
+        padding-top: 10px;
+        font-size: 8px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wall-shell">
+    <header class="wall-header">
+      <a class="brand" href="index.html" aria-label="NCS Office Hotline home">
+        <span class="brand-mark">NCS</span>
+        <span class="brand-copy">
+          <strong>NCS OFFICE HOTLINE</strong>
+          <span>DIGITAL PHOTO WALL</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <span class="preview-status">DESIGN PREVIEW · SAMPLE ENTRIES</span>
+        <a class="booth-link" href="index.html">Back to Booth</a>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="wall-title">
+      <div>
+        <p class="eyebrow">The good stuff from the break room</p>
+        <h1 id="wall-title">Big opinions.<br><span>Great colleagues.</span></h1>
+        <p class="hero-copy">
+          A wall of the people and hot takes that make our workdays more interesting.
+        </p>
+      </div>
+    </section>
+
+    <main>
+      <div class="wall-heading">
+        <h2>Hotline highlights</h2>
+        <span class="sample-label">Visual design preview · All people and messages are samples</span>
+      </div>
+
+      <div class="gallery-viewport" id="galleryViewport" tabindex="0" aria-label="Scrollable photo gallery">
+        <div class="gallery-track" id="galleryTrack">
+      <section class="gallery-grid" id="galleryGrid" aria-label="Sample employee photos and messages">
+        <article class="entry" data-post-id="jamie-chen" data-reaction-count="14">
+          <div class="sample-photo scene-one" role="img" aria-label="Illustrated sample portrait of Jamie Chen">
+            <span class="scene-orb"></span>
+            <span class="portrait">
+              <span class="portrait-hair"></span>
+              <span class="portrait-neck"></span>
+              <span class="portrait-face"><span class="portrait-eye"></span><span class="portrait-smile"></span></span>
+              <span class="portrait-body"></span>
+            </span>
+            <span class="sample-stamp">SAMPLE PHOTO</span>
+          </div>
+          <div class="entry-content">
+            <div class="entry-heading">
+              <h3>Jamie Chen</h3>
+              <span class="team-tag">Design</span>
+            </div>
+            <p class="entry-message">"A meeting without an agenda is a mystery with a calendar invite."</p>
+            <div class="entry-reaction">
+              <button class="reaction-button" type="button" aria-label="Like Jamie Chen's photo" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+                <span class="reaction-count" aria-live="polite" aria-atomic="true">14</span>
+              </button>
+            </div>
+            <div class="entry-footer"><span class="entry-number">MOMENT 01</span><span>NCS OFFICE HOTLINE</span></div>
+          </div>
+        </article>
+
+        <article class="entry" data-post-id="morgan-lee" data-reaction-count="8">
+          <div class="sample-photo scene-two" role="img" aria-label="Illustrated sample portrait of Morgan Lee">
+            <span class="scene-orb"></span>
+            <span class="portrait person-two">
+              <span class="portrait-hair"></span>
+              <span class="portrait-neck"></span>
+              <span class="portrait-face"><span class="portrait-eye"></span><span class="portrait-smile"></span></span>
+              <span class="portrait-body"></span>
+            </span>
+            <span class="sample-stamp">SAMPLE PHOTO</span>
+          </div>
+          <div class="entry-content">
+            <div class="entry-heading">
+              <h3>Morgan Lee</h3>
+              <span class="team-tag">Operations</span>
+            </div>
+            <p class="entry-message">"The best office upgrade is a quiet room and a very good kettle."</p>
+            <div class="entry-reaction">
+              <button class="reaction-button" type="button" aria-label="Like Morgan Lee's photo" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+                <span class="reaction-count" aria-live="polite" aria-atomic="true">8</span>
+              </button>
+            </div>
+            <div class="entry-footer"><span class="entry-number">MOMENT 02</span><span>NCS OFFICE HOTLINE</span></div>
+          </div>
+        </article>
+
+        <article class="entry" data-post-id="asha-patel" data-reaction-count="22">
+          <div class="sample-photo scene-three" role="img" aria-label="Illustrated sample portrait of Asha Patel">
+            <span class="scene-orb"></span>
+            <span class="portrait person-three">
+              <span class="portrait-hair"></span>
+              <span class="portrait-neck"></span>
+              <span class="portrait-face"><span class="portrait-eye"></span><span class="portrait-smile"></span></span>
+              <span class="portrait-body"></span>
+            </span>
+            <span class="sample-stamp">SAMPLE PHOTO</span>
+          </div>
+          <div class="entry-content">
+            <div class="entry-heading">
+              <h3>Asha Patel</h3>
+              <span class="team-tag">People</span>
+            </div>
+            <p class="entry-message">"Friday brainstorming should come with snacks. This is a strategy."</p>
+            <div class="entry-reaction">
+              <button class="reaction-button" type="button" aria-label="Like Asha Patel's photo" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+                <span class="reaction-count" aria-live="polite" aria-atomic="true">22</span>
+              </button>
+            </div>
+            <div class="entry-footer"><span class="entry-number">MOMENT 03</span><span>NCS OFFICE HOTLINE</span></div>
+          </div>
+        </article>
+
+        <article class="entry" data-post-id="alex-rivera" data-reaction-count="6">
+          <div class="sample-photo scene-four" role="img" aria-label="Illustrated sample portrait of Alex Rivera">
+            <span class="scene-orb"></span>
+            <span class="portrait person-four">
+              <span class="portrait-hair"></span>
+              <span class="portrait-neck"></span>
+              <span class="portrait-face"><span class="portrait-eye"></span><span class="portrait-smile"></span></span>
+              <span class="portrait-body"></span>
+            </span>
+            <span class="sample-stamp">SAMPLE PHOTO</span>
+          </div>
+          <div class="entry-content">
+            <div class="entry-heading">
+              <h3>Alex Rivera</h3>
+              <span class="team-tag">Engineering</span>
+            </div>
+            <p class="entry-message">"A five-minute chat can save five days of email."</p>
+            <div class="entry-reaction">
+              <button class="reaction-button" type="button" aria-label="Like Alex Rivera's photo" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+                <span class="reaction-count" aria-live="polite" aria-atomic="true">6</span>
+              </button>
+            </div>
+            <div class="entry-footer"><span class="entry-number">MOMENT 04</span><span>NCS OFFICE HOTLINE</span></div>
+          </div>
+        </article>
+
+        <article class="entry" data-post-id="nadia-lim" data-reaction-count="11">
+          <div class="sample-photo scene-five" role="img" aria-label="Illustrated sample portrait of Nadia Lim">
+            <span class="scene-orb"></span>
+            <span class="portrait person-five">
+              <span class="portrait-hair"></span>
+              <span class="portrait-neck"></span>
+              <span class="portrait-face"><span class="portrait-eye"></span><span class="portrait-smile"></span></span>
+              <span class="portrait-body"></span>
+            </span>
+            <span class="sample-stamp">SAMPLE PHOTO</span>
+          </div>
+          <div class="entry-content">
+            <div class="entry-heading">
+              <h3>Nadia Lim</h3>
+              <span class="team-tag">Finance</span>
+            </div>
+            <p class="entry-message">"The printer only jams when a deadline is watching."</p>
+            <div class="entry-reaction">
+              <button class="reaction-button" type="button" aria-label="Like Nadia Lim's photo" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+                <span class="reaction-count" aria-live="polite" aria-atomic="true">11</span>
+              </button>
+            </div>
+            <div class="entry-footer"><span class="entry-number">MOMENT 05</span><span>NCS OFFICE HOTLINE</span></div>
+          </div>
+        </article>
+
+        <article class="entry" data-post-id="ethan-tan" data-reaction-count="18">
+          <div class="sample-photo scene-six" role="img" aria-label="Illustrated sample portrait of Ethan Tan">
+            <span class="scene-orb"></span>
+            <span class="portrait person-six">
+              <span class="portrait-hair"></span>
+              <span class="portrait-neck"></span>
+              <span class="portrait-face"><span class="portrait-eye"></span><span class="portrait-smile"></span></span>
+              <span class="portrait-body"></span>
+            </span>
+            <span class="sample-stamp">SAMPLE PHOTO</span>
+          </div>
+          <div class="entry-content">
+            <div class="entry-heading">
+              <h3>Ethan Tan</h3>
+              <span class="team-tag">Customer Team</span>
+            </div>
+            <p class="entry-message">"A team playlist deserves its own line in the project plan."</p>
+            <div class="entry-reaction">
+              <button class="reaction-button" type="button" aria-label="Like Ethan Tan's photo" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+                <span class="reaction-count" aria-live="polite" aria-atomic="true">18</span>
+              </button>
+            </div>
+            <div class="entry-footer"><span class="entry-number">MOMENT 06</span><span>NCS OFFICE HOTLINE</span></div>
+          </div>
+        </article>
+      </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="wall-footer">
+      <span>NCS OFFICE HOTLINE · DIGITAL PHOTO WALL</span>
+      <span>STATIC DESIGN PREVIEW · NO SUBMISSIONS ARE SAVED</span>
+    </footer>
+  </div>
+    <script>
+      const galleryViewport = document.getElementById("galleryViewport");
+      const galleryTrack = document.getElementById("galleryTrack");
+      const galleryGrid = document.getElementById("galleryGrid");
+      const reactionStorageKey = "ncs-digital-photo-wall-reactions";
+      const reactedPostIds = new Set();
+      const autoScrollSpeed = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? 8
+        : 18;
+      const autoScrollResumeDelay = 6000;
+      const minimumLoopTravel = 220;
+      const galleryCopies = [];
+      let loopDistance = 0;
+      let animationFrame = null;
+      let lastFrameTime = 0;
+      let resumeTimer = null;
+      let autoScrollPaused = false;
+
+      function loadReactionState() {
+        try {
+          const savedReactions = localStorage.getItem(reactionStorageKey);
+          if (savedReactions === null) {
+            return;
+          }
+
+          const postIds = JSON.parse(savedReactions);
+          if (!Array.isArray(postIds) || postIds.some(postId => typeof postId !== "string")) {
+            throw new TypeError("Saved reactions must be a list of post IDs.");
+          }
+
+          postIds.forEach(postId => reactedPostIds.add(postId));
+        } catch (error) {
+          console.warn("Could not load saved photo reactions; reactions will last for this page only.", error);
+        }
+      }
+
+      function saveReactionState() {
+        try {
+          localStorage.setItem(reactionStorageKey, JSON.stringify([...reactedPostIds]));
+        } catch (error) {
+          console.warn("Could not save photo reactions; reactions will last for this page only.", error);
+        }
+      }
+
+      function updateReactionButton(button) {
+        const post = button.closest(".entry");
+        const postId = post.dataset.postId;
+        const baseCount = Number(post.dataset.reactionCount);
+        const count = button.querySelector(".reaction-count");
+        const postName = post.querySelector(".entry-heading h3").textContent.trim();
+
+        if (!postId || !Number.isSafeInteger(baseCount) || baseCount < 0 || !count) {
+          button.disabled = true;
+          console.error("Each photo reaction needs a post ID, a non-negative count, and a count label.");
+          return;
+        }
+
+        const hasReacted = reactedPostIds.has(postId);
+        const displayedCount = baseCount + Number(hasReacted);
+        const reactionLabel = displayedCount === 1 ? "reaction" : "reactions";
+        button.setAttribute("aria-pressed", String(hasReacted));
+        button.setAttribute(
+          "aria-label",
+          `${hasReacted ? "Remove your reaction to" : "React to"} ${postName}'s photo. ${displayedCount} ${reactionLabel}.`
+        );
+        count.textContent = String(displayedCount);
+      }
+
+      function initializeReactionButtons() {
+        galleryGrid.querySelectorAll(".reaction-button").forEach(updateReactionButton);
+      }
+
+      function synchronizeGalleryCopy() {
+        const previousDistance = loopDistance;
+        const previousPosition = previousDistance > 0
+          ? galleryViewport.scrollTop % previousDistance
+          : galleryViewport.scrollTop;
+
+        const baseCycleDistance =
+          galleryGrid.getBoundingClientRect().height +
+          Number.parseFloat(getComputedStyle(galleryTrack).rowGap);
+        const viewportHeight = galleryViewport.clientHeight;
+        const cycles = Math.max(
+          1,
+          Math.ceil((viewportHeight + minimumLoopTravel) / baseCycleDistance)
+        );
+        const groupCount = cycles + Math.ceil(viewportHeight / baseCycleDistance) + 1;
+        const duplicateCount = groupCount - 1;
+
+        while (galleryCopies.length < duplicateCount) {
+          const copy = document.createElement("section");
+          copy.className = "gallery-grid gallery-grid-copy";
+          copy.setAttribute("aria-hidden", "true");
+          copy.setAttribute("inert", "");
+          galleryTrack.append(copy);
+          galleryCopies.push(copy);
+        }
+
+        while (galleryCopies.length > duplicateCount) {
+          galleryCopies.pop().remove();
+        }
+
+        galleryCopies.forEach(copy => {
+          const duplicatePosts = Array.from(galleryGrid.children, post => {
+            const duplicate = post.cloneNode(true);
+            duplicate.querySelectorAll("button").forEach(button => {
+              button.disabled = true;
+              button.tabIndex = -1;
+            });
+            return duplicate;
+          });
+          copy.replaceChildren(...duplicatePosts);
+        });
+
+        loopDistance = baseCycleDistance * cycles;
+
+        if (loopDistance > 0) {
+          galleryViewport.scrollTop = previousPosition % loopDistance;
+        }
+      }
+
+      function keepScrollInsideLoop() {
+        if (loopDistance > 0 && galleryViewport.scrollTop >= loopDistance) {
+          galleryViewport.scrollTop %= loopDistance;
+        }
+      }
+
+      function scrollGallery(frameTime) {
+        if (autoScrollPaused || document.hidden) {
+          animationFrame = null;
+          lastFrameTime = 0;
+          return;
+        }
+
+        if (lastFrameTime > 0 && loopDistance > galleryViewport.clientHeight) {
+          const elapsedSeconds = Math.min((frameTime - lastFrameTime) / 1000, 0.05);
+          const nextPosition = galleryViewport.scrollTop + autoScrollSpeed * elapsedSeconds;
+          galleryViewport.scrollTop = nextPosition >= loopDistance
+            ? nextPosition % loopDistance
+            : nextPosition;
+        }
+
+        lastFrameTime = frameTime;
+        animationFrame = requestAnimationFrame(scrollGallery);
+      }
+
+      function startAutoScroll() {
+        if (animationFrame !== null || document.hidden) {
+          return;
+        }
+
+        autoScrollPaused = false;
+        lastFrameTime = 0;
+        animationFrame = requestAnimationFrame(scrollGallery);
+      }
+
+      function pauseAutoScroll() {
+        autoScrollPaused = true;
+        lastFrameTime = 0;
+
+        if (animationFrame !== null) {
+          cancelAnimationFrame(animationFrame);
+          animationFrame = null;
+        }
+        if (resumeTimer !== null) {
+          clearTimeout(resumeTimer);
+        }
+
+        resumeTimer = setTimeout(() => {
+          resumeTimer = null;
+          startAutoScroll();
+        }, autoScrollResumeDelay);
+      }
+
+      galleryGrid.addEventListener("click", event => {
+        const button = event.target.closest(".reaction-button");
+        if (!button || !galleryGrid.contains(button)) {
+          return;
+        }
+
+        const postId = button.closest(".entry").dataset.postId;
+        if (reactedPostIds.has(postId)) {
+          reactedPostIds.delete(postId);
+        } else {
+          reactedPostIds.add(postId);
+        }
+
+        updateReactionButton(button);
+        saveReactionState();
+        button.classList.remove("is-reacting");
+        void button.offsetWidth;
+        button.classList.add("is-reacting");
+        setTimeout(() => button.classList.remove("is-reacting"), 300);
+        synchronizeGalleryCopy();
+        pauseAutoScroll();
+      });
+
+      galleryViewport.addEventListener("scroll", keepScrollInsideLoop, { passive: true });
+      galleryViewport.addEventListener("wheel", pauseAutoScroll, { passive: true });
+      galleryViewport.addEventListener("touchstart", pauseAutoScroll, { passive: true });
+      galleryViewport.addEventListener("pointermove", pauseAutoScroll, { passive: true });
+      ["pointerdown", "click", "keydown", "focusin"].forEach(eventName => {
+        document.addEventListener(eventName, pauseAutoScroll, true);
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          autoScrollPaused = true;
+          if (animationFrame !== null) {
+            cancelAnimationFrame(animationFrame);
+            animationFrame = null;
+          }
+          lastFrameTime = 0;
+          if (resumeTimer !== null) {
+            clearTimeout(resumeTimer);
+            resumeTimer = null;
+          }
+        } else {
+          pauseAutoScroll();
+        }
+      });
+
+      const postObserver = new MutationObserver(() => {
+        initializeReactionButtons();
+        synchronizeGalleryCopy();
+      });
+
+      loadReactionState();
+      initializeReactionButtons();
+      synchronizeGalleryCopy();
+      postObserver.observe(galleryGrid, { childList: true });
+      window.addEventListener("resize", synchronizeGalleryCopy);
+      startAutoScroll();
+    </script>
+</body>
+</html>
