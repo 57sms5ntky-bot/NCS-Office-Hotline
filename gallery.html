@@ -1289,7 +1289,6 @@
       galleryViewport.addEventListener("scroll", keepScrollInsideLoop, { passive: true });
       galleryViewport.addEventListener("wheel", pauseAutoScroll, { passive: true });
       galleryViewport.addEventListener("touchstart", pauseAutoScroll, { passive: true });
-      galleryViewport.addEventListener("pointermove", pauseAutoScroll, { passive: true });
       ["pointerdown", "click", "keydown", "focusin"].forEach(eventName => {
         document.addEventListener(eventName, pauseAutoScroll, true);
       });
