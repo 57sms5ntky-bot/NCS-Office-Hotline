@@ -1018,12 +1018,6 @@
         const content = document.createElement("div");
         content.className = "entry-content";
 
-        const heading = document.createElement("div");
-        heading.className = "entry-heading";
-        const title = document.createElement("h3");
-        title.textContent = "Office moment";
-        heading.append(title);
-
         const message = document.createElement("p");
         message.className = "entry-message";
         message.textContent = post.message;
@@ -1056,14 +1050,11 @@
 
         const footer = document.createElement("div");
         footer.className = "entry-footer";
-        const entryNumber = document.createElement("span");
-        entryNumber.className = "entry-number";
-        entryNumber.textContent = "OFFICE MOMENT";
         const footerLabel = document.createElement("span");
         footerLabel.textContent = "NCS OFFICE HOTLINE";
-        footer.append(entryNumber, footerLabel);
+        footer.append(footerLabel);
 
-        content.append(heading, message, reaction, footer);
+        content.append(message, reaction, footer);
         article.append(photoContainer, content);
         return article;
       }
@@ -1138,7 +1129,7 @@
         const postId = post.dataset.postId;
         const baseCount = Number(post.dataset.reactionCount);
         const count = button.querySelector(".reaction-count");
-        const postName = post.querySelector(".entry-heading h3").textContent.trim();
+        const postName = post.querySelector(".entry-heading h3")?.textContent.trim();
 
         if (!postId || !Number.isSafeInteger(baseCount) || baseCount < 0 || !count) {
           button.disabled = true;
@@ -1149,10 +1140,11 @@
         const hasReacted = reactedPostIds.has(postId);
         const displayedCount = baseCount + Number(hasReacted);
         const reactionLabel = displayedCount === 1 ? "reaction" : "reactions";
+        const reactionTarget = postName ? `${postName}'s photo` : "this photo";
         button.setAttribute("aria-pressed", String(hasReacted));
         button.setAttribute(
           "aria-label",
-          `${hasReacted ? "Remove your reaction to" : "React to"} ${postName}'s photo. ${displayedCount} ${reactionLabel}.`
+          `${hasReacted ? "Remove your reaction to" : "React to"} ${reactionTarget}. ${displayedCount} ${reactionLabel}.`
         );
         count.textContent = String(displayedCount);
       }
