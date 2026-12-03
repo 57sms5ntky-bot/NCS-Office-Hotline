@@ -167,8 +167,50 @@
   display: none;
   width: 100%;
   height: auto;
-  margin-top: 20px;
+  margin-top: 0;
   border-radius: 12px;
+}
+
+.photo-submission {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 20px;
+}
+
+#submitToGalleryButton,
+#viewGalleryButton {
+  width: min(100%, 320px);
+}
+
+#submissionStatus {
+  max-width: 100%;
+  margin: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+#submissionStatus:empty {
+  display: none;
+}
+
+#viewGalleryButton {
+  color: #073b78;
+  background: #ffc94a;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  font-weight: 700;
+}
+
+#viewGalleryButton:hover {
+  background: #ffdb70;
+  transform: translateY(-1px);
+}
+
+#viewGalleryButton:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
 }
 
 #filterStatus {
@@ -303,12 +345,39 @@
 
   </div>
 
-  <canvas id="photo" width="320" height="240"></canvas>
+  <div class="photo-submission">
+    <canvas id="photo" width="320" height="240"></canvas>
+    <button id="submitToGalleryButton" type="button" onclick="submitToGallery()" hidden disabled>
+      Submit to Gallery
+    </button>
+    <p id="submissionStatus" aria-live="polite"></p>
+    <button
+      id="viewGalleryButton"
+      type="button"
+      onclick="window.location.href='gallery.html'"
+      hidden
+    >
+      View Digital Gallery
+    </button>
+  </div>
 
 </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL = "https://uwciaazghrovwrirqizj.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_o7Qy-r4SJ_LyJjLW_eAN6w_64jwmlgv";
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+    let confirmedMessage = "";
+    let capturedMessage = "";
+    let photoCaptured = false;
+    let submissionInProgress = false;
+    let photoSubmitted = false;
+
     function startRecording() {
       const SpeechRecognition =
         window.SpeechRecognition ||
@@ -377,6 +446,7 @@ document.getElementById("transcript").value = words;
     return;
   }
 
+  confirmedMessage = message;
   document.getElementById("confirmation").textContent =
     "Message confirmed! Get ready for your photo!";
     document.getElementById("cameraSection").style.display = "block";
@@ -652,12 +722,13 @@ function updateGestureStatus(gesture) {
 }
 
 async function takePhoto() {
-  if (countdownInProgress) {
+  if (countdownInProgress || submissionInProgress) {
     return;
   }
 
   const video = document.getElementById("camera");
   const canvas = document.getElementById("photo");
+  const submitButton = document.getElementById("submitToGalleryButton");
 
   if (video.readyState < 2) {
     document.getElementById("confirmation").textContent =
@@ -669,6 +740,7 @@ async function takePhoto() {
   const button = document.getElementById("takePhotoButton");
   countdownInProgress = true;
   button.disabled = true;
+  submitButton.disabled = true;
 
   try {
     for (let number = 3; number > 0; number--) {
@@ -702,6 +774,13 @@ async function takePhoto() {
       );
     }
     canvas.style.display = "block";
+    capturedMessage = confirmedMessage;
+    photoCaptured = true;
+    photoSubmitted = false;
+    submitButton.hidden = false;
+    submitButton.disabled = false;
+    document.getElementById("viewGalleryButton").hidden = true;
+    document.getElementById("submissionStatus").textContent = "";
 
     document.getElementById("confirmation").textContent =
       "Photo captured! Looking good!";
@@ -709,6 +788,81 @@ async function takePhoto() {
     countdown.hidden = true;
     button.disabled = false;
     countdownInProgress = false;
+    submitButton.disabled = !photoCaptured || photoSubmitted;
+  }
+}
+
+async function submitToGallery() {
+  const submitButton = document.getElementById("submitToGalleryButton");
+  const submissionStatus = document.getElementById("submissionStatus");
+
+  if (submissionInProgress || countdownInProgress) {
+    return;
+  }
+
+  if (!photoCaptured || !capturedMessage) {
+    submissionStatus.textContent =
+      "Please confirm a message and take a photo before submitting.";
+    return;
+  }
+
+  submissionInProgress = true;
+  submitButton.disabled = true;
+  submissionStatus.textContent = "Uploading your photo and message...";
+
+  try {
+    const canvas = document.getElementById("photo");
+    const imageBlob = await new Promise((resolve, reject) => {
+      canvas.toBlob(blob => {
+        if (!blob) {
+          reject(new Error("The captured photo could not be encoded as a JPEG."));
+          return;
+        }
+
+        resolve(blob);
+      }, "image/jpeg", 0.9);
+    });
+
+    const imagePath = `${crypto.randomUUID()}.jpg`;
+    const { data: uploadedPhoto, error: uploadError } = await supabaseClient
+      .storage
+      .from("ncs-photos")
+      .upload(imagePath, imageBlob, {
+        contentType: "image/jpeg",
+        upsert: false
+      });
+
+    if (uploadError) {
+      throw new Error(`Photo upload failed: ${uploadError.message}`);
+    }
+
+    if (!uploadedPhoto?.path) {
+      throw new Error("The photo uploaded, but Supabase did not return its storage path.");
+    }
+
+    const { error: insertError } = await supabaseClient
+      .from("gallery_posts")
+      .insert({
+        message: capturedMessage,
+        image_path: uploadedPhoto.path
+      });
+
+    if (insertError) {
+      throw new Error(
+        `The photo uploaded, but saving its gallery post failed: ${insertError.message}`
+      );
+    }
+
+    photoSubmitted = true;
+    submissionStatus.textContent = "Your photo and message were submitted to the gallery!";
+    document.getElementById("viewGalleryButton").hidden = false;
+  } catch (error) {
+    console.error("Could not submit the photo to the gallery.", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    submissionStatus.textContent = `Submission failed. ${errorMessage}`;
+  } finally {
+    submissionInProgress = false;
+    submitButton.disabled = !photoCaptured || photoSubmitted;
   }
 }
 

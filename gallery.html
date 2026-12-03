@@ -277,6 +277,15 @@
       background: linear-gradient(135deg, #287bac, #173a72);
     }
 
+    .gallery-photo {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
     .sample-photo::before {
       position: absolute;
       z-index: 4;
@@ -518,6 +527,15 @@
       font-weight: 700;
       line-height: 1.35;
       letter-spacing: -0.015em;
+      overflow-wrap: anywhere;
+    }
+
+    .gallery-status {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: 24px 12px;
+      color: var(--muted);
+      text-align: center;
     }
 
     .entry-reaction {
@@ -904,7 +922,7 @@
       </a>
 
       <div class="header-actions">
-        <span class="preview-status">DESIGN PREVIEW · SAMPLE ENTRIES</span>
+        <span class="preview-status">NCS OFFICE PHOTO WALL</span>
         <a class="booth-link" href="index.html">Back to Booth</a>
       </div>
     </header>
@@ -922,173 +940,13 @@
     <main>
       <div class="wall-heading">
         <h2>Hotline highlights</h2>
-        <span class="sample-label">Visual design preview · All people and messages are samples</span>
+        <span class="sample-label">Submitted photos and messages</span>
       </div>
 
       <div class="gallery-viewport" id="galleryViewport" tabindex="0" aria-label="Scrollable photo gallery">
         <div class="gallery-track" id="galleryTrack">
-      <section class="gallery-grid" id="galleryGrid" aria-label="Sample employee photos and messages">
-        <article class="entry" data-post-id="jamie-chen" data-reaction-count="14">
-          <div class="sample-photo scene-one" role="img" aria-label="Illustrated sample portrait of Jamie Chen">
-            <span class="scene-orb"></span>
-            <span class="portrait">
-              <span class="portrait-hair"></span>
-              <span class="portrait-neck"></span>
-              <span class="portrait-face"><span class="portrait-eye"></span><span class="portrait-smile"></span></span>
-              <span class="portrait-body"></span>
-            </span>
-            <span class="sample-stamp">SAMPLE PHOTO</span>
-          </div>
-          <div class="entry-content">
-            <div class="entry-heading">
-              <h3>Jamie Chen</h3>
-              <span class="team-tag">Design</span>
-            </div>
-            <p class="entry-message">"A meeting without an agenda is a mystery with a calendar invite."</p>
-            <div class="entry-reaction">
-              <button class="reaction-button" type="button" aria-label="Like Jamie Chen's photo" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
-                <span class="reaction-count" aria-live="polite" aria-atomic="true">14</span>
-              </button>
-            </div>
-            <div class="entry-footer"><span class="entry-number">MOMENT 01</span><span>NCS OFFICE HOTLINE</span></div>
-          </div>
-        </article>
-
-        <article class="entry" data-post-id="morgan-lee" data-reaction-count="8">
-          <div class="sample-photo scene-two" role="img" aria-label="Illustrated sample portrait of Morgan Lee">
-            <span class="scene-orb"></span>
-            <span class="portrait person-two">
-              <span class="portrait-hair"></span>
-              <span class="portrait-neck"></span>
-              <span class="portrait-face"><span class="portrait-eye"></span><span class="portrait-smile"></span></span>
-              <span class="portrait-body"></span>
-            </span>
-            <span class="sample-stamp">SAMPLE PHOTO</span>
-          </div>
-          <div class="entry-content">
-            <div class="entry-heading">
-              <h3>Morgan Lee</h3>
-              <span class="team-tag">Operations</span>
-            </div>
-            <p class="entry-message">"The best office upgrade is a quiet room and a very good kettle."</p>
-            <div class="entry-reaction">
-              <button class="reaction-button" type="button" aria-label="Like Morgan Lee's photo" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
-                <span class="reaction-count" aria-live="polite" aria-atomic="true">8</span>
-              </button>
-            </div>
-            <div class="entry-footer"><span class="entry-number">MOMENT 02</span><span>NCS OFFICE HOTLINE</span></div>
-          </div>
-        </article>
-
-        <article class="entry" data-post-id="asha-patel" data-reaction-count="22">
-          <div class="sample-photo scene-three" role="img" aria-label="Illustrated sample portrait of Asha Patel">
-            <span class="scene-orb"></span>
-            <span class="portrait person-three">
-              <span class="portrait-hair"></span>
-              <span class="portrait-neck"></span>
-              <span class="portrait-face"><span class="portrait-eye"></span><span class="portrait-smile"></span></span>
-              <span class="portrait-body"></span>
-            </span>
-            <span class="sample-stamp">SAMPLE PHOTO</span>
-          </div>
-          <div class="entry-content">
-            <div class="entry-heading">
-              <h3>Asha Patel</h3>
-              <span class="team-tag">People</span>
-            </div>
-            <p class="entry-message">"Friday brainstorming should come with snacks. This is a strategy."</p>
-            <div class="entry-reaction">
-              <button class="reaction-button" type="button" aria-label="Like Asha Patel's photo" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
-                <span class="reaction-count" aria-live="polite" aria-atomic="true">22</span>
-              </button>
-            </div>
-            <div class="entry-footer"><span class="entry-number">MOMENT 03</span><span>NCS OFFICE HOTLINE</span></div>
-          </div>
-        </article>
-
-        <article class="entry" data-post-id="alex-rivera" data-reaction-count="6">
-          <div class="sample-photo scene-four" role="img" aria-label="Illustrated sample portrait of Alex Rivera">
-            <span class="scene-orb"></span>
-            <span class="portrait person-four">
-              <span class="portrait-hair"></span>
-              <span class="portrait-neck"></span>
-              <span class="portrait-face"><span class="portrait-eye"></span><span class="portrait-smile"></span></span>
-              <span class="portrait-body"></span>
-            </span>
-            <span class="sample-stamp">SAMPLE PHOTO</span>
-          </div>
-          <div class="entry-content">
-            <div class="entry-heading">
-              <h3>Alex Rivera</h3>
-              <span class="team-tag">Engineering</span>
-            </div>
-            <p class="entry-message">"A five-minute chat can save five days of email."</p>
-            <div class="entry-reaction">
-              <button class="reaction-button" type="button" aria-label="Like Alex Rivera's photo" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
-                <span class="reaction-count" aria-live="polite" aria-atomic="true">6</span>
-              </button>
-            </div>
-            <div class="entry-footer"><span class="entry-number">MOMENT 04</span><span>NCS OFFICE HOTLINE</span></div>
-          </div>
-        </article>
-
-        <article class="entry" data-post-id="nadia-lim" data-reaction-count="11">
-          <div class="sample-photo scene-five" role="img" aria-label="Illustrated sample portrait of Nadia Lim">
-            <span class="scene-orb"></span>
-            <span class="portrait person-five">
-              <span class="portrait-hair"></span>
-              <span class="portrait-neck"></span>
-              <span class="portrait-face"><span class="portrait-eye"></span><span class="portrait-smile"></span></span>
-              <span class="portrait-body"></span>
-            </span>
-            <span class="sample-stamp">SAMPLE PHOTO</span>
-          </div>
-          <div class="entry-content">
-            <div class="entry-heading">
-              <h3>Nadia Lim</h3>
-              <span class="team-tag">Finance</span>
-            </div>
-            <p class="entry-message">"The printer only jams when a deadline is watching."</p>
-            <div class="entry-reaction">
-              <button class="reaction-button" type="button" aria-label="Like Nadia Lim's photo" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
-                <span class="reaction-count" aria-live="polite" aria-atomic="true">11</span>
-              </button>
-            </div>
-            <div class="entry-footer"><span class="entry-number">MOMENT 05</span><span>NCS OFFICE HOTLINE</span></div>
-          </div>
-        </article>
-
-        <article class="entry" data-post-id="ethan-tan" data-reaction-count="18">
-          <div class="sample-photo scene-six" role="img" aria-label="Illustrated sample portrait of Ethan Tan">
-            <span class="scene-orb"></span>
-            <span class="portrait person-six">
-              <span class="portrait-hair"></span>
-              <span class="portrait-neck"></span>
-              <span class="portrait-face"><span class="portrait-eye"></span><span class="portrait-smile"></span></span>
-              <span class="portrait-body"></span>
-            </span>
-            <span class="sample-stamp">SAMPLE PHOTO</span>
-          </div>
-          <div class="entry-content">
-            <div class="entry-heading">
-              <h3>Ethan Tan</h3>
-              <span class="team-tag">Customer Team</span>
-            </div>
-            <p class="entry-message">"A team playlist deserves its own line in the project plan."</p>
-            <div class="entry-reaction">
-              <button class="reaction-button" type="button" aria-label="Like Ethan Tan's photo" aria-pressed="false">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
-                <span class="reaction-count" aria-live="polite" aria-atomic="true">18</span>
-              </button>
-            </div>
-            <div class="entry-footer"><span class="entry-number">MOMENT 06</span><span>NCS OFFICE HOTLINE</span></div>
-          </div>
-        </article>
+      <section class="gallery-grid" id="galleryGrid" aria-label="Submitted photos and messages">
+        <p class="gallery-status" role="status">Loading the photo wall...</p>
       </section>
         </div>
       </div>
@@ -1096,10 +954,16 @@
 
     <footer class="wall-footer">
       <span>NCS OFFICE HOTLINE · DIGITAL PHOTO WALL</span>
-      <span>STATIC DESIGN PREVIEW · NO SUBMISSIONS ARE SAVED</span>
+      <span>SUBMITTED PHOTOS · NCS OFFICE HOTLINE</span>
     </footer>
   </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
+      const SUPABASE_URL = "https://uwciaazghrovwrirqizj.supabase.co";
+      const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_o7Qy-r4SJ_LyJjLW_eAN6w_64jwmlgv";
+      const supabaseClient = window.supabase?.createClient
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+        : null;
       const galleryViewport = document.getElementById("galleryViewport");
       const galleryTrack = document.getElementById("galleryTrack");
       const galleryGrid = document.getElementById("galleryGrid");
@@ -1116,6 +980,132 @@
       let lastFrameTime = 0;
       let resumeTimer = null;
       let autoScrollPaused = false;
+
+      function showGalleryStatus(message) {
+        const status = document.createElement("p");
+        status.className = "gallery-status";
+        status.setAttribute("role", "status");
+        status.textContent = message;
+        galleryGrid.replaceChildren(status);
+      }
+
+      function createGalleryPost(post) {
+        if (
+          post.id === null ||
+          post.id === undefined ||
+          typeof post.message !== "string" ||
+          typeof post.image_path !== "string" ||
+          post.image_path.trim() === ""
+        ) {
+          throw new Error("A gallery post is missing its ID, message, or image path.");
+        }
+
+        const article = document.createElement("article");
+        article.className = "entry";
+        article.dataset.postId = String(post.id);
+        article.dataset.reactionCount = "0";
+
+        const photoContainer = document.createElement("div");
+        photoContainer.className = "sample-photo";
+        const image = document.createElement("img");
+        image.className = "gallery-photo";
+        image.alt = "Submitted office photo";
+        image.src = supabaseClient.storage
+          .from("ncs-photos")
+          .getPublicUrl(post.image_path).data.publicUrl;
+        photoContainer.append(image);
+
+        const content = document.createElement("div");
+        content.className = "entry-content";
+
+        const heading = document.createElement("div");
+        heading.className = "entry-heading";
+        const title = document.createElement("h3");
+        title.textContent = "Office moment";
+        heading.append(title);
+
+        const message = document.createElement("p");
+        message.className = "entry-message";
+        message.textContent = post.message;
+
+        const reaction = document.createElement("div");
+        reaction.className = "entry-reaction";
+        const reactionButton = document.createElement("button");
+        reactionButton.className = "reaction-button";
+        reactionButton.type = "button";
+        reactionButton.setAttribute("aria-label", "React to this photo");
+        reactionButton.setAttribute("aria-pressed", "false");
+
+        const heart = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        heart.setAttribute("viewBox", "0 0 24 24");
+        heart.setAttribute("aria-hidden", "true");
+        const heartPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        heartPath.setAttribute(
+          "d",
+          "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"
+        );
+        heart.append(heartPath);
+
+        const reactionCount = document.createElement("span");
+        reactionCount.className = "reaction-count";
+        reactionCount.setAttribute("aria-live", "polite");
+        reactionCount.setAttribute("aria-atomic", "true");
+        reactionCount.textContent = "0";
+        reactionButton.append(heart, reactionCount);
+        reaction.append(reactionButton);
+
+        const footer = document.createElement("div");
+        footer.className = "entry-footer";
+        const entryNumber = document.createElement("span");
+        entryNumber.className = "entry-number";
+        entryNumber.textContent = "OFFICE MOMENT";
+        const footerLabel = document.createElement("span");
+        footerLabel.textContent = "NCS OFFICE HOTLINE";
+        footer.append(entryNumber, footerLabel);
+
+        content.append(heading, message, reaction, footer);
+        article.append(photoContainer, content);
+        return article;
+      }
+
+      async function loadGalleryPosts() {
+        try {
+          const { data: posts, error } = await supabaseClient
+            .from("gallery_posts")
+            .select("id, message, image_path, created_at")
+            .order("created_at", { ascending: false });
+
+          if (error) {
+            throw error;
+          }
+          if (!Array.isArray(posts)) {
+            throw new Error("Supabase returned an invalid gallery response.");
+          }
+          if (posts.length === 0) {
+            showGalleryStatus("No photos have been submitted yet. Check back soon!");
+            return;
+          }
+
+          const postIds = new Set();
+          const postCards = posts.map(post => {
+            const postId = String(post.id ?? "");
+            if (!postId || postIds.has(postId)) {
+              throw new Error("Every gallery post must have a unique ID.");
+            }
+            postIds.add(postId);
+            return createGalleryPost(post);
+          });
+
+          galleryGrid.replaceChildren(...postCards);
+        } catch (error) {
+          console.error("Could not load gallery posts from Supabase.", error);
+          showGalleryStatus(
+            "We couldn't load the photo wall right now. Please check your connection and refresh."
+          );
+        }
+      }
+
+      showGalleryStatus("Loading the photo wall...");
 
       function loadReactionState() {
         try {
@@ -1332,6 +1322,14 @@
       postObserver.observe(galleryGrid, { childList: true });
       window.addEventListener("resize", synchronizeGalleryCopy);
       startAutoScroll();
+      if (supabaseClient) {
+        loadGalleryPosts();
+      } else {
+        console.error("The Supabase JavaScript client could not be loaded.");
+        showGalleryStatus(
+          "The photo wall service could not start. Please refresh and try again."
+        );
+      }
     </script>
 </body>
 </html>
