@@ -91,28 +91,8 @@
   height: 48px;
   min-width: 48px;
   border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 19px;
-  font-weight: bold;
-  color: white;
-}
-
-.tech-art {
-  background: linear-gradient(135deg, #123d83, #36b5df);
-}
-
-.birthday-art {
-  background: linear-gradient(135deg, #ff6574, #ffbf78);
-}
-
-.afterhours-art {
-  background: linear-gradient(135deg, #542c91, #ed65d2);
-}
-
-.holiday-art {
-  background: linear-gradient(135deg, #16a7a0, #f4cf72);
+  display: block;
+  object-fit: cover;
 }
 
 .camera-preview {
@@ -122,14 +102,20 @@
 .camera-stage {
   position: relative;
   width: 100%;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 12px;
 }
 
 .camera-stage video {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
   display: block;
+  object-fit: cover;
+  object-position: center;
+  transform: scaleX(-1);
 }
 
 #filterPreview {
@@ -260,7 +246,6 @@
     width: 36px;
     height: 36px;
     min-width: 36px;
-    font-size: 15px;
   }
 }
 
@@ -297,24 +282,24 @@
 
       <div class="filter-grid">
 
-        <button class="filter-button" onclick="selectFilter('tech', this)">
-          <div class="filter-art tech-art">01</div>
-          Tech Wizard
-        </button>
-
         <button class="filter-button" onclick="selectFilter('birthday', this)">
-          <div class="filter-art birthday-art">02</div>
+          <img class="filter-art" src="assets/filters/birthday background.png" alt="">
           Birthday Bash
         </button>
 
         <button class="filter-button" onclick="selectFilter('afterhours', this)">
-          <div class="filter-art afterhours-art">03</div>
+          <img class="filter-art" src="assets/filters/party background.png" alt="">
           After Hours
         </button>
 
-        <button class="filter-button" onclick="selectFilter('holiday', this)">
-          <div class="filter-art holiday-art">04</div>
-          Out of Office
+        <button class="filter-button" onclick="selectFilter('festive', this)">
+          <img class="filter-art" src="assets/filters/christmas background.png" alt="">
+          Festive Season
+        </button>
+
+        <button class="filter-button" onclick="selectFilter('ncs', this)">
+          <img class="filter-art" src="assets/filters/NCS background.png" alt="">
+          NCS
         </button>
 
       </div>
@@ -328,7 +313,7 @@
       <p class="section-label">CAMERA PREVIEW</p>
 
       <div class="camera-stage">
-        <video id="camera" width="320" height="240" autoplay playsinline></video>
+        <video id="camera" width="320" height="180" autoplay playsinline></video>
         <canvas id="filterPreview" aria-hidden="true"></canvas>
         <div id="countdownOverlay" class="countdown-overlay" aria-live="polite" hidden></div>
       </div>
@@ -346,7 +331,7 @@
   </div>
 
   <div class="photo-submission">
-    <canvas id="photo" width="320" height="240"></canvas>
+    <canvas id="photo" width="320" height="180"></canvas>
     <button id="submitToGalleryButton" type="button" onclick="submitToGallery()" hidden disabled>
       Submit to Gallery
     </button>
@@ -463,12 +448,56 @@ let lastHandTrackingTime = 0;
 let lastHandTrackingVideoTime = -1;
 const HAND_GESTURE_CONFIDENCE_THRESHOLD = 0.65;
 const REQUIRED_STABLE_GESTURE_FRAMES = 4;
-const GESTURE_BURST_DURATION = 1.25;
 const CONFETTI_BURST_DURATION = 2.6;
+const STAR_BURST_DURATION = 6;
+const STAR_BURST_MOVEMENT_DURATION = 2.4;
+const STAR_BURST_FADE_START = 4.5;
 let candidateGesture = null;
 let candidateGestureFrames = 0;
 let currentGesture = null;
+let countdownGesture = null;
 let gestureEffectStartedAt = 0;
+const filterOverlayImages = {
+  birthday: loadOverlayImage("assets/filters/birthday background.png"),
+  afterhours: loadOverlayImage("assets/filters/party background.png"),
+  festive: loadOverlayImage("assets/filters/christmas background.png"),
+  ncs: loadOverlayImage("assets/filters/NCS background.png")
+};
+const gestureEffectImages = {
+  peaceSign: loadOverlayImage("assets/effects/balloons.png?v=20261208021244"),
+  twoPeaceSigns: loadOverlayImage("assets/effects/confetti.png"),
+  heart: loadOverlayImage("assets/effects/hearts.png"),
+  thumbsUp: loadOverlayImage("assets/effects/thumbs-up.png"),
+  stars: loadOverlayImage("assets/effects/star.png")
+};
+const BALLOON_GROUP_CROP = [400, 76, 1150, 960];
+const BALLOON_SPRITE_CROPS = [
+  [402, 78, 323, 933],
+  [800, 96, 333, 939],
+  [1266, 96, 281, 937]
+];
+const STAR_SPRITE_CROP = [506, 108, 908, 862];
+const CONFETTI_SPRITE_CROPS = [
+  [1094, 158, 136, 152],
+  [1242, 806, 152, 116],
+  [634, 634, 152, 120],
+  [1286, 414, 124, 124],
+  [506, 342, 132, 112],
+  [782, 266, 508, 544]
+];
+let thumbsUpSprite = null;
+
+function loadOverlayImage(path) {
+  const image = new Image();
+  image.onload = startFilterAnimation;
+  image.onerror = () => {
+    console.error(`Could not load overlay image: ${path}`);
+    document.getElementById("filterStatus").textContent =
+      `Could not load overlay image: ${path}`;
+  };
+  image.src = path;
+  return image;
+}
 
 async function startCamera() {
   try {
@@ -738,6 +767,14 @@ async function takePhoto() {
 
   const countdown = document.getElementById("countdownOverlay");
   const button = document.getElementById("takePhotoButton");
+  const { width, height } = getCameraFrameDimensions(video);
+  canvas.width = width;
+  canvas.height = height;
+  countdownGesture = currentGesture === "twoThumbsUp" ? currentGesture : null;
+  if (countdownGesture) {
+    gestureEffectStartedAt = performance.now() / 1000;
+    startFilterAnimation();
+  }
   countdownInProgress = true;
   button.disabled = true;
   submitButton.disabled = true;
@@ -754,7 +791,11 @@ async function takePhoto() {
     const captureTime = performance.now() / 1000;
     const context = canvas.getContext("2d");
 
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    context.save();
+    context.translate(canvas.width, 0);
+    context.scale(-1, 1);
+    drawCameraFrame(context, video, canvas.width, canvas.height);
+    context.restore();
     if (selectedFilter) {
       drawFilterArtwork(
         context,
@@ -764,13 +805,17 @@ async function takePhoto() {
         captureTime
       );
     }
-    if (currentGesture) {
-      drawGestureArtwork(
+    const gestureToCapture = countdownGesture || currentGesture;
+    if (gestureToCapture) {
+      const gestureCaptureTime = gestureToCapture === "twoThumbsUp"
+        ? gestureEffectStartedAt + STAR_BURST_MOVEMENT_DURATION
+        : captureTime;
+      drawGestureArtworkInFrame(
         context,
         canvas.width,
         canvas.height,
-        currentGesture,
-        captureTime
+        gestureToCapture,
+        gestureCaptureTime
       );
     }
     canvas.style.display = "block";
@@ -788,6 +833,7 @@ async function takePhoto() {
     countdown.hidden = true;
     button.disabled = false;
     countdownInProgress = false;
+    countdownGesture = null;
     submitButton.disabled = !photoCaptured || photoSubmitted;
   }
 }
@@ -877,8 +923,7 @@ function drawFilterPreview() {
 
   const video = document.getElementById("camera");
   const overlay = document.getElementById("filterPreview");
-  const width = video.videoWidth || 320;
-  const height = video.videoHeight || 240;
+  const { width, height } = getCameraFrameDimensions(video);
 
   if (overlay.width !== width || overlay.height !== height) {
     overlay.width = width;
@@ -892,37 +937,88 @@ function drawFilterPreview() {
   if (selectedFilter) {
     drawFilterArtwork(context, width, height, selectedFilter, time);
   }
-  if (currentGesture) {
-    drawGestureArtwork(context, width, height, currentGesture, time);
+  const gestureToDraw = countdownInProgress && countdownGesture
+    ? countdownGesture
+    : currentGesture;
+  if (gestureToDraw) {
+    drawGestureArtworkInFrame(context, width, height, gestureToDraw, time);
   }
 
   const gestureElapsed = time - gestureEffectStartedAt;
-  const gestureIsAnimating = currentGesture === "twoPeaceSigns"
+  const gestureIsAnimating = gestureToDraw === "twoPeaceSigns"
     ? gestureElapsed < CONFETTI_BURST_DURATION
-    : currentGesture === "twoThumbsUp"
-      ? gestureElapsed < GESTURE_BURST_DURATION
-      : currentGesture !== null;
+    : gestureToDraw === "twoThumbsUp"
+      ? gestureElapsed < STAR_BURST_DURATION
+      : gestureToDraw !== null &&
+        gestureToDraw !== "thumbsDown" &&
+        gestureToDraw !== "twoThumbsDown";
 
   if (selectedFilter || gestureIsAnimating) {
     filterAnimationFrame = requestAnimationFrame(drawFilterPreview);
   }
 }
 
-function drawFilterArtwork(context, width, height, filter, time) {
-  context.save();
-  context.scale(width / 320, height / 240);
+function getCameraFrameDimensions(video) {
+  const sourceWidth = video.videoWidth || 320;
+  const width = Math.max(16, Math.floor(sourceWidth / 16) * 16);
+  return { width, height: width * 9 / 16 };
+}
 
-  if (filter === "tech") {
-    drawTechWizard(context, time);
-  } else if (filter === "birthday") {
-    drawBirthdayBash(context, time);
-  } else if (filter === "afterhours") {
-    drawAfterHours(context, time);
-  } else if (filter === "holiday") {
-    drawOutOfOffice(context, time);
+function drawCameraFrame(context, video, width, height) {
+  const sourceWidth = video.videoWidth || width;
+  const sourceHeight = video.videoHeight || height;
+  const sourceAspect = sourceWidth / sourceHeight;
+  const targetAspect = width / height;
+  let sourceX = 0;
+  let sourceY = 0;
+  let cropWidth = sourceWidth;
+  let cropHeight = sourceHeight;
+
+  if (sourceAspect > targetAspect) {
+    cropWidth = sourceHeight * targetAspect;
+    sourceX = (sourceWidth - cropWidth) / 2;
+  } else if (sourceAspect < targetAspect) {
+    cropHeight = sourceWidth / targetAspect;
+    sourceY = (sourceHeight - cropHeight) / 2;
   }
 
+  context.drawImage(
+    video,
+    sourceX,
+    sourceY,
+    cropWidth,
+    cropHeight,
+    0,
+    0,
+    width,
+    height
+  );
+}
+
+function drawGestureArtworkInFrame(context, width, height, gesture, time) {
+  const scale = width / 320;
+  const logicalHeight = height / scale;
+  const verticalCrop = (240 - logicalHeight) / 2;
+  context.save();
+  context.translate(0, -verticalCrop * scale);
+  drawGestureArtwork(context, width, scale * 240, gesture, time);
   context.restore();
+}
+
+function drawFilterArtwork(context, width, height, filter, time) {
+  const image = filterOverlayImages[filter];
+  if (image?.complete && image.naturalWidth > 0) {
+    const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+    const drawWidth = image.naturalWidth * scale;
+    const drawHeight = image.naturalHeight * scale;
+    context.drawImage(
+      image,
+      (width - drawWidth) / 2,
+      (height - drawHeight) / 2,
+      drawWidth,
+      drawHeight
+    );
+  }
 }
 
 function roundedRectPath(context, x, y, width, height, radius) {
@@ -980,6 +1076,15 @@ function drawGlossyHeart(context, x, y, width, height, color, time, phase) {
   context.translate(x, y + Math.sin(time * 1.8 + phase) * 4);
   context.rotate(Math.sin(time * 1.4 + phase) * 0.08);
   context.scale(pulse, pulse);
+  const image = gestureEffectImages.heart;
+  if (image.complete && image.naturalWidth > 0) {
+    context.shadowColor = "#ff557a";
+    context.shadowBlur = 13;
+    context.drawImage(image, 512, 160, 936, 792, -width / 2, -height / 2, width, height);
+    context.restore();
+    return;
+  }
+
   context.beginPath();
   context.moveTo(0, height * 0.43);
   context.bezierCurveTo(-width * 0.12, height * 0.28, -width * 0.52, height * 0.02, -width * 0.48, -height * 0.18);
@@ -1004,6 +1109,35 @@ function drawGlossyHeart(context, x, y, width, height, color, time, phase) {
   context.ellipse(-width * 0.2, -height * 0.17, width * 0.09, height * 0.06, -0.5, 0, Math.PI * 2);
   context.fillStyle = "rgba(255, 255, 255, 0.72)";
   context.fill();
+  context.restore();
+}
+
+function drawBurstStar(context, x, y, size, elapsed, opacity, angle) {
+  const image = gestureEffectImages.stars;
+  if (!image.complete || image.naturalWidth === 0) {
+    return;
+  }
+
+  const [sourceX, sourceY, sourceWidth, sourceHeight] = STAR_SPRITE_CROP;
+  const height = size * 0.85;
+  const width = height * sourceWidth / sourceHeight;
+  const pulse = 0.92 + Math.sin(elapsed * Math.PI * 4) * 0.08;
+  context.save();
+  context.globalAlpha = opacity;
+  context.translate(x, y);
+  context.rotate(angle + elapsed * Math.PI * 2);
+  context.scale(pulse, pulse);
+  context.drawImage(
+    image,
+    sourceX,
+    sourceY,
+    sourceWidth,
+    sourceHeight,
+    -width / 2,
+    -height / 2,
+    width,
+    height
+  );
   context.restore();
 }
 
@@ -1050,78 +1184,47 @@ function drawThumbIcon(context, x, y, scale, isUp, time) {
   context.restore();
 }
 
-function drawThumbsBubble(context, x, y, isUp, time) {
+function drawFloatingThumbsUp(context, x, y, time) {
   const float = Math.sin(time * 2.2) * 4;
-  const bubbleWidth = 88;
-  const bubbleHeight = 78;
+  const sprite = getThumbsUpSprite();
+  if (sprite) {
+    context.drawImage(sprite, x + 13, y + 7 + float, 62, 61);
+    return;
+  }
+
   context.save();
-  context.translate(x, y + float);
-
-  const bubbleGradient = context.createLinearGradient(0, 0, bubbleWidth, bubbleHeight);
-  bubbleGradient.addColorStop(0, isUp ? "#9af4ed" : "#ffb6c0");
-  bubbleGradient.addColorStop(0.48, isUp ? "#42c9ca" : "#ff7086");
-  bubbleGradient.addColorStop(1, isUp ? "#247fa6" : "#bd3d68");
-  context.beginPath();
-  context.moveTo(23, bubbleHeight - 4);
-  context.lineTo(17, bubbleHeight + 9);
-  context.lineTo(39, bubbleHeight - 4);
-  context.closePath();
-  context.fillStyle = bubbleGradient;
-  context.shadowColor = isUp ? "rgba(25, 167, 193, 0.75)" : "rgba(212, 52, 94, 0.7)";
-  context.shadowBlur = 15;
-  context.fill();
-  context.strokeStyle = "rgba(255, 255, 255, 0.88)";
-  context.lineWidth = 1.5;
-  context.stroke();
-
-  roundedRectPath(context, 0, 0, bubbleWidth, bubbleHeight, 17);
-  context.fillStyle = bubbleGradient;
-  context.fill();
-  context.shadowBlur = 0;
-  context.strokeStyle = "rgba(255, 255, 255, 0.88)";
-  context.lineWidth = 1.5;
-  context.stroke();
-
-  const iconGradient = context.createRadialGradient(44, 37, 2, 44, 37, 34);
-  iconGradient.addColorStop(0, "rgba(255, 255, 255, 0.88)");
-  iconGradient.addColorStop(1, "rgba(255, 255, 255, 0.16)");
-  context.beginPath();
-  context.arc(44, 38, 31, 0, Math.PI * 2);
-  context.fillStyle = iconGradient;
-  context.fill();
-  drawThumbIcon(context, 44, 39, 1.28, isUp, time);
+  context.translate(x + 44, y + 38 + float);
+  drawThumbIcon(context, 0, 0, 1.8, true, time);
   context.restore();
 }
 
-function drawGlossyCloud(context, x, y, scale, time) {
-  context.save();
-  context.translate(x, y + Math.sin(time * 1.2 + x) * 2);
-  context.scale(scale, scale);
-  context.beginPath();
-  context.moveTo(-38, 13);
-  context.bezierCurveTo(-49, 8, -46, -8, -34, -12);
-  context.bezierCurveTo(-31, -27, -12, -32, -2, -20);
-  context.bezierCurveTo(8, -39, 34, -32, 36, -12);
-  context.bezierCurveTo(52, -11, 54, 8, 40, 15);
-  context.lineTo(-31, 15);
-  context.closePath();
-  const cloudGradient = context.createLinearGradient(0, -32, 0, 17);
-  cloudGradient.addColorStop(0, "#f7fbff");
-  cloudGradient.addColorStop(0.35, "#c8d6e8");
-  cloudGradient.addColorStop(1, "#75839f");
-  context.fillStyle = cloudGradient;
-  context.shadowColor = "rgba(17, 31, 62, 0.55)";
-  context.shadowBlur = 12;
-  context.fill();
-  context.shadowBlur = 0;
-  context.strokeStyle = "rgba(255, 255, 255, 0.82)";
-  context.lineWidth = 1.5;
-  context.stroke();
-  context.beginPath();
-  context.ellipse(-15, -14, 10, 4, -0.4, 0, Math.PI * 2);
-  context.fillStyle = "rgba(255, 255, 255, 0.75)";
-  context.fill();
-  context.restore();
+function getThumbsUpSprite() {
+  const image = gestureEffectImages.thumbsUp;
+  if (!image.complete || image.naturalWidth === 0) {
+    return null;
+  }
+
+  if (!thumbsUpSprite) {
+    thumbsUpSprite = document.createElement("canvas");
+    thumbsUpSprite.width = 452;
+    thumbsUpSprite.height = 444;
+    const context = thumbsUpSprite.getContext("2d", { willReadFrequently: true });
+    context.drawImage(image, 734, 306, 452, 444, 0, 0, 452, 444);
+    const pixels = context.getImageData(0, 0, 452, 444);
+
+    for (let index = 0; index < pixels.data.length; index += 4) {
+      const red = pixels.data[index];
+      const green = pixels.data[index + 1];
+      const blue = pixels.data[index + 2];
+      if (blue > red * 1.08 && blue > green * 1.03) {
+        pixels.data[index + 3] = 0;
+      }
+    }
+
+    context.putImageData(pixels, 0, 0);
+  }
+
+  return thumbsUpSprite;
 }
 
 function drawGestureArtwork(context, width, height, gesture, time) {
@@ -1129,14 +1232,13 @@ function drawGestureArtwork(context, width, height, gesture, time) {
   context.scale(width / 320, height / 240);
 
   if (gesture === "peaceSign") {
-    for (const [x, phase, color] of [
-      [24, 0, "#ff6689"],
-      [56, 1.7, "#ffd46a"],
-      [264, 3.2, "#66d9ef"],
-      [296, 4.8, "#bc91ff"]
+    for (const [x, phase] of [
+      [24, 0],
+      [56, 1.7],
+      [264, 3.2],
+      [296, 4.8]
     ]) {
-      const rise = (time * 44 + phase * 39) % 285;
-      drawBalloon(context, x, 266 - rise, color, time, phase, 1.3);
+      drawBalloonEffect(context, x, time, phase);
     }
   } else if (gesture === "twoPeaceSigns") {
     drawConfettiBurst(context, time);
@@ -1149,20 +1251,108 @@ function drawGestureArtwork(context, width, height, gesture, time) {
       [42, 5.1, 18],
       [278, 5.9, 23]
     ]) {
-      const rise = (time * 33 + phase * 35) % 285;
-      drawGlossyHeart(context, x, 252 - rise, size, size * 0.85, "#ef3d68", time, phase);
+      drawGlossyHeart(context, x, 252 - (time * 33 + phase * 35) % 285, size, size * 0.85, "#ef3d68", time, phase);
     }
   } else if (gesture === "thumbsUp") {
-    drawThumbsBubble(context, 18, 52, true, time);
+    drawFloatingThumbsUp(context, 18, 52, time);
   } else if (gesture === "twoThumbsUp") {
-    drawFireworks(context, time);
-  } else if (gesture === "thumbsDown") {
-    drawThumbsBubble(context, 184, 145, false, time);
-  } else if (gesture === "twoThumbsDown") {
-    drawStorm(context, time);
+    const elapsed = time - gestureEffectStartedAt;
+    if (elapsed >= 0 && elapsed < STAR_BURST_DURATION) {
+      const movementProgress = Math.min(1, elapsed / STAR_BURST_MOVEMENT_DURATION);
+      const easedProgress = 1 - (1 - movementProgress) ** 2;
+      const radiusX = 144 * easedProgress;
+      const radiusY = 98 * easedProgress;
+      const fadeProgress = Math.max(
+        0,
+        (elapsed - STAR_BURST_FADE_START) / (STAR_BURST_DURATION - STAR_BURST_FADE_START)
+      );
+      const opacity = 1 - fadeProgress;
+      const starSizes = [28, 21, 25, 30, 18, 23];
+
+      for (let index = 0; index < 12; index++) {
+        const angle = -Math.PI / 2 + index * Math.PI / 6;
+        const x = 160 + Math.cos(angle) * radiusX;
+        const y = 120 + Math.sin(angle) * radiusY;
+        const size = starSizes[index % starSizes.length];
+        drawBurstStar(context, x, y, size, elapsed, opacity, angle);
+      }
+    }
   }
 
   context.restore();
+}
+
+function drawBalloonEffect(context, x, time, phase) {
+  const image = gestureEffectImages.peaceSign;
+  if (!image.complete || image.naturalWidth === 0) {
+    const rise = (time * 44 + phase * 39) % 285;
+    const y = 266 - rise;
+    drawBalloon(context, x, y, "#ff6689", time, phase, 1.3);
+    return;
+  }
+
+  const [groupX, groupY, groupWidth, groupHeight] = BALLOON_GROUP_CROP;
+  const scale = 48 / groupWidth * 1.3 * 1.25;
+  const groupLeft = x - groupWidth * scale / 2;
+  context.save();
+  BALLOON_SPRITE_CROPS.forEach(([sourceX, sourceY, sourceWidth, sourceHeight], index) => {
+    const balloonPhase = phase + index * 1.7;
+    const rise = (time * 44 + balloonPhase * 39) % 285;
+    const bob = Math.sin(time * 2 + balloonPhase) * 4;
+    const width = sourceWidth * scale;
+    const height = sourceHeight * scale;
+    const destinationX = groupLeft + (sourceX - groupX) * scale;
+    const destinationY = 266 - rise - groupHeight * scale / 2 +
+      (sourceY - groupY) * scale + bob;
+
+    context.drawImage(
+      image,
+      sourceX,
+      sourceY,
+      sourceWidth,
+      sourceHeight,
+      destinationX,
+      destinationY,
+      width,
+      height
+    );
+  });
+  context.restore();
+}
+
+function drawConfettiSprite(context, x, y, shape, size, rotation, phase, opacity = 1) {
+  const image = gestureEffectImages.twoPeaceSigns;
+  if (!image.complete || image.naturalWidth === 0) {
+    return false;
+  }
+
+  const spriteIndex = shape === "streamer"
+    ? CONFETTI_SPRITE_CROPS.length - 1
+    : Math.abs(phase) % (CONFETTI_SPRITE_CROPS.length - 1);
+  const [sourceX, sourceY, sourceWidth, sourceHeight] = CONFETTI_SPRITE_CROPS[spriteIndex];
+  const width = (shape === "square" ? size : shape === "streamer" ? size * 1.35 : size * 0.62) * 1.2;
+  const height = (shape === "square" ? size : shape === "streamer" ? size * 2.4 : size * 1.55) * 1.2;
+
+  context.save();
+  context.translate(x, y);
+  context.rotate(rotation);
+  context.globalAlpha = opacity;
+  context.shadowColor = "rgba(31, 39, 67, 0.28)";
+  context.shadowBlur = 2;
+  context.shadowOffsetY = 1;
+  context.drawImage(
+    image,
+    sourceX,
+    sourceY,
+    sourceWidth,
+    sourceHeight,
+    -width / 2,
+    -height / 2,
+    width,
+    height
+  );
+  context.restore();
+  return true;
 }
 
 function drawSparkle(context, x, y, size, color, time, phase) {
@@ -1320,111 +1510,20 @@ function drawConfettiBurst(context, time) {
     const size = 5 + (i % 5) * 0.75;
     const spinDirection = i % 2 === 0 ? 1 : -1;
     const rotation = i * 0.43 + spinDirection * (3 + (i % 6) * 0.75) * elapsed;
-    drawConfettiPaper(
-      context,
-      x,
-      y,
-      shape,
-      PARTY_CONFETTI_COLORS[i % PARTY_CONFETTI_COLORS.length],
-      size,
-      rotation,
-      time,
-      i,
-      opacity
-    );
-  }
-}
-
-function drawFireworks(context, time) {
-  const progress = (time - gestureEffectStartedAt) / GESTURE_BURST_DURATION;
-  if (progress < 0 || progress > 1) {
-    return;
-  }
-
-  const bursts = [
-    { x: 42, y: 66, color: "#64e8ff", phase: 0, size: 1 },
-    { x: 278, y: 66, color: "#ff71dc", phase: 0.8, size: 1 },
-    { x: 160, y: 3, color: "#ffd166", phase: 0.35, size: 0.4 }
-  ];
-  for (const burst of bursts) {
-    const radius = (14 + progress * 82) * burst.size;
-    const opacity = 1 - progress;
-    context.save();
-    context.globalAlpha = opacity;
-    for (let i = 0; i < 24; i++) {
-      const angle = (Math.PI * 2 * i) / 24 + burst.phase;
-      const innerRadius = radius * 0.48;
-      const outerRadius = radius + Math.sin(time * 15 + i) * 4;
-      const x1 = burst.x + Math.cos(angle) * innerRadius;
-      const y1 = burst.y + Math.sin(angle) * innerRadius;
-      const x2 = burst.x + Math.cos(angle) * outerRadius;
-      const y2 = burst.y + Math.sin(angle) * outerRadius;
-      context.beginPath();
-      context.moveTo(x1, y1);
-      context.lineTo(x2, y2);
-      context.strokeStyle = `rgba(255, 255, 255, ${opacity * 0.8})`;
-      context.lineWidth = 2.8;
-      context.shadowColor = burst.color;
-      context.shadowBlur = 8;
-      context.stroke();
-      context.beginPath();
-      context.arc(x2, y2, 3 + (1 - progress), 0, Math.PI * 2);
-      const sparkGradient = context.createRadialGradient(x2 - 1, y2 - 1, 0.5, x2, y2, 4);
-      sparkGradient.addColorStop(0, "#ffffff");
-      sparkGradient.addColorStop(0.4, burst.color);
-      sparkGradient.addColorStop(1, "rgba(255, 255, 255, 0)");
-      context.fillStyle = sparkGradient;
-      context.shadowBlur = 8;
-      context.fill();
+    if (!drawConfettiSprite(context, x, y, shape, size, rotation, i, opacity)) {
+      drawConfettiPaper(
+        context,
+        x,
+        y,
+        shape,
+        PARTY_CONFETTI_COLORS[i % PARTY_CONFETTI_COLORS.length],
+        size,
+        rotation,
+        time,
+        i,
+        opacity
+      );
     }
-    context.beginPath();
-    context.arc(burst.x, burst.y, 5 + progress * 4, 0, Math.PI * 2);
-    context.fillStyle = `rgba(255, 255, 255, ${opacity * 0.8})`;
-    context.shadowColor = burst.color;
-    context.shadowBlur = 15;
-    context.fill();
-    context.restore();
-  }
-  context.shadowBlur = 0;
-}
-
-function drawStorm(context, time) {
-  drawGlossyCloud(context, 60, 53, 0.85, time);
-  drawGlossyCloud(context, 270, 58, 0.9, time + 1);
-  const rainX = [12, 30, 48, 66, 84, 100, 220, 236, 254, 272, 290, 308];
-  for (let i = 0; i < rainX.length; i++) {
-    const fall = (time * 110 + i * 37) % 220;
-    const x = rainX[i] + Math.sin(time * 2 + i) * 3;
-    const y = 78 + fall;
-    context.save();
-    context.translate(x, y);
-    context.rotate(0.16);
-    roundedRectPath(context, -1.5, -7, 3, 13, 1.5);
-    const rainGradient = context.createLinearGradient(-1, -7, 2, 6);
-    rainGradient.addColorStop(0, "rgba(227, 250, 255, 0.95)");
-    rainGradient.addColorStop(1, "rgba(75, 171, 224, 0.45)");
-    context.fillStyle = rainGradient;
-    context.shadowColor = "#8cdfff";
-    context.shadowBlur = 5;
-    context.fill();
-    context.restore();
-  }
-
-  const flash = Math.max(0, Math.sin(time * 2.2 + 0.6)) ** 16;
-  if (flash > 0.25) {
-    context.beginPath();
-    context.moveTo(63, 72);
-    context.lineTo(55, 87);
-    context.lineTo(62, 87);
-    context.lineTo(57, 101);
-    context.lineTo(72, 82);
-    context.lineTo(65, 82);
-    context.closePath();
-    context.fillStyle = `rgba(255, 236, 145, ${flash})`;
-    context.shadowColor = "#ffe88c";
-    context.shadowBlur = 12;
-    context.fill();
-    context.shadowBlur = 0;
   }
 }
 
