@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071d39">
+  <meta name="theme-color" content="#D1E1F2">
   <title>NCS Digital Photo Wall</title>
   <style>
     :root {
-      color-scheme: dark;
+      color-scheme: light;
       --navy: #071d39;
       --blue: #073b78;
       --coral: #ff6574;
@@ -253,28 +253,14 @@
 
     .entry {
       min-width: 0;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 19px;
-      color: #122e4b;
-      background: var(--cream);
-      box-shadow: 0 14px 36px rgba(0, 8, 24, 0.2);
-      transition: transform 180ms ease, box-shadow 180ms ease;
-    }
-
-    @media (hover: hover) {
-      .entry:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 20px 42px rgba(0, 8, 24, 0.3);
-      }
+      color: var(--brand-ink);
     }
 
     .sample-photo {
       position: relative;
       overflow: hidden;
       aspect-ratio: 1.8 / 1;
-      isolation: isolate;
-      background: linear-gradient(135deg, #287bac, #173a72);
+      border-radius: 12px;
     }
 
     .gallery-photo {
@@ -283,30 +269,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-    }
-
-    .sample-photo::before {
-      position: absolute;
-      z-index: 4;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(5, 23, 45, 0.02) 45%, rgba(5, 23, 45, 0.32));
-      content: "";
-      pointer-events: none;
-    }
-
-    .sample-photo::after {
-      position: absolute;
-      z-index: 0;
-      top: -38%;
-      right: -8%;
-      width: 55%;
-      aspect-ratio: 1;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.1);
-      box-shadow: 0 0 0 24px rgba(255, 255, 255, 0.035);
-      content: "";
+      object-fit: contain;
     }
 
     .scene-two {
@@ -492,7 +455,7 @@
     }
 
     .entry-content {
-      padding: 12px 14px 11px;
+      padding: 10px 0 0;
     }
 
     .entry-heading {
@@ -520,8 +483,7 @@
     }
 
     .entry-message {
-      min-height: 2.5em;
-      margin: 8px 0 10px;
+      margin: 8px 0;
       color: #173a59;
       font-size: clamp(13px, 2.8vw, 15px);
       font-weight: 700;
@@ -606,9 +568,7 @@
     .entry-footer {
       justify-content: space-between;
       gap: 12px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(7, 59, 120, 0.12);
-      color: #60788d;
+      color: var(--brand-deep-blue);
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -909,43 +869,59 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="branding.css">
 </head>
-<body>
-  <div class="wall-shell">
-    <header class="wall-header">
-      <a class="brand" href="index.html" aria-label="NCS Office Hotline home">
-        <span class="brand-mark">NCS</span>
-        <span class="brand-copy">
-          <strong>NCS OFFICE HOTLINE</strong>
-          <span>DIGITAL PHOTO WALL</span>
-        </span>
-      </a>
-
-      <div class="header-actions">
-        <span class="preview-status">NCS OFFICE PHOTO WALL</span>
-        <a class="booth-link" href="index.html">Back to Booth</a>
-      </div>
+<body class="gallery-page">
+  <div class="wall-shell site-shell">
+    <header class="wall-header site-header">
+      <img class="site-logo-office" src="assets/branding/office hotline logo dark blue.png" alt="Office Hotline">
+      <img class="site-logo-ncs" src="assets/branding/NCS logo.png" alt="NCS">
     </header>
 
     <section class="hero" aria-labelledby="wall-title">
       <div>
         <p class="eyebrow">The good stuff from the break room</p>
         <h1 id="wall-title">Big opinions.<br><span>Great colleagues.</span></h1>
-        <p class="hero-copy">
-          A wall of the people and hot takes that make our workdays more interesting.
-        </p>
+      </div>
+      <div class="hero-actions">
+        <a class="booth-link hero-action" href="index.html">BACK TO BOOTH</a>
+        <div class="admin-access">
+          <button
+            class="admin-access-toggle"
+            id="adminSignInToggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="adminSignInForm"
+          >
+            ADMIN SIGN IN
+          </button>
+          <form class="admin-sign-in" id="adminSignInForm" hidden>
+            <label for="adminEmail">Admin email</label>
+            <input id="adminEmail" name="email" type="email" autocomplete="username" required>
+            <label for="adminPassword">Password</label>
+            <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+            <div class="admin-form-actions">
+              <button id="adminSignInSubmit" type="submit">SIGN IN</button>
+              <button id="adminSignInCancel" type="button">CANCEL</button>
+            </div>
+          </form>
+          <div class="admin-session" id="adminSessionControls" hidden>
+            <span id="adminSessionLabel"></span>
+            <button id="adminSignOutButton" type="button">SIGN OUT</button>
+          </div>
+          <p class="admin-auth-status" id="adminAuthStatus" role="status" aria-live="polite" hidden></p>
+        </div>
       </div>
     </section>
 
     <main>
       <div class="wall-heading">
         <h2>Hotline highlights</h2>
-        <span class="sample-label">Submitted photos and messages</span>
       </div>
 
       <div class="gallery-viewport" id="galleryViewport" tabindex="0" aria-label="Scrollable photo gallery">
         <div class="gallery-track" id="galleryTrack">
-      <section class="gallery-grid" id="galleryGrid" aria-label="Submitted photos and messages">
+      <section class="gallery-grid" id="galleryGrid" aria-label="Gallery posts">
         <p class="gallery-status" role="status">Loading the photo wall...</p>
       </section>
         </div>
@@ -964,9 +940,20 @@
       const supabaseClient = window.supabase?.createClient
         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
         : null;
+      const ADMIN_USER_ID = "4e1ad13a-a533-4863-bd2d-5845c9860365";
       const galleryViewport = document.getElementById("galleryViewport");
       const galleryTrack = document.getElementById("galleryTrack");
       const galleryGrid = document.getElementById("galleryGrid");
+      const adminSignInToggle = document.getElementById("adminSignInToggle");
+      const adminSignInForm = document.getElementById("adminSignInForm");
+      const adminSignInSubmit = document.getElementById("adminSignInSubmit");
+      const adminSignInCancel = document.getElementById("adminSignInCancel");
+      const adminEmail = document.getElementById("adminEmail");
+      const adminPassword = document.getElementById("adminPassword");
+      const adminSessionControls = document.getElementById("adminSessionControls");
+      const adminSessionLabel = document.getElementById("adminSessionLabel");
+      const adminSignOutButton = document.getElementById("adminSignOutButton");
+      const adminAuthStatus = document.getElementById("adminAuthStatus");
       const reactionStorageKey = "ncs-digital-photo-wall-reactions";
       const reactedPostIds = new Set();
       const autoScrollSpeed = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -980,6 +967,8 @@
       let lastFrameTime = 0;
       let resumeTimer = null;
       let autoScrollPaused = false;
+      let isAdmin = false;
+      let authStateVersion = 0;
 
       function showGalleryStatus(message) {
         const status = document.createElement("p");
@@ -987,6 +976,78 @@
         status.setAttribute("role", "status");
         status.textContent = message;
         galleryGrid.replaceChildren(status);
+      }
+
+      function setAdminStatus(message) {
+        adminAuthStatus.textContent = message;
+        adminAuthStatus.hidden = message === "";
+      }
+
+      function updateDeleteControls() {
+        galleryGrid.querySelectorAll(":scope > .entry").forEach(post => {
+          const existingActions = post.querySelector(".entry-admin-actions");
+          if (!isAdmin) {
+            existingActions?.remove();
+            return;
+          }
+          if (existingActions) {
+            return;
+          }
+
+          const content = post.querySelector(".entry-content");
+          if (!content) {
+            return;
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "entry-admin-actions";
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "delete-post-button";
+          deleteButton.type = "button";
+          deleteButton.textContent = "DELETE POST";
+          deleteButton.setAttribute("aria-label", "Delete this gallery post and its photo");
+          actions.append(deleteButton);
+          content.append(actions);
+        });
+      }
+
+      function applyAuthSession(session) {
+        const hasSession = Boolean(session?.user);
+        isAdmin = session?.user?.id === ADMIN_USER_ID;
+        adminSignInToggle.hidden = hasSession;
+        adminSessionControls.hidden = !hasSession;
+        if (hasSession) {
+          adminSignInForm.hidden = true;
+          adminSignInToggle.setAttribute("aria-expanded", "false");
+        }
+        adminSessionLabel.textContent = isAdmin
+          ? "Admin signed in"
+          : hasSession
+            ? "Signed in without admin access"
+            : "";
+
+        if (hasSession && !isAdmin) {
+          setAdminStatus("This account is not authorized to manage gallery posts.");
+        } else if (!hasSession) {
+          setAdminStatus("");
+        }
+
+        updateDeleteControls();
+        synchronizeGalleryCopy();
+      }
+
+      async function verifyAdminSession(session, version) {
+        const { data: userData, error } = await supabaseClient.auth.getUser(session.access_token);
+        if (version !== authStateVersion) {
+          return;
+        }
+        if (error || !userData.user) {
+          applyAuthSession(null);
+          setAdminStatus("Could not verify the sign-in session. Please sign in again.");
+          return;
+        }
+
+        applyAuthSession({ user: userData.user });
       }
 
       function createGalleryPost(post) {
@@ -1255,7 +1316,121 @@
         }, autoScrollResumeDelay);
       }
 
-      galleryGrid.addEventListener("click", event => {
+      async function deleteGalleryPost(post, button) {
+        if (!isAdmin || !supabaseClient) {
+          return;
+        }
+        if (!window.confirm("Delete this gallery post and its photo? This cannot be undone.")) {
+          return;
+        }
+
+        button.disabled = true;
+        setAdminStatus("Deleting the post and photo...");
+        try {
+          const { error } = await supabaseClient.functions.invoke("delete-gallery-post", {
+            body: { postId: post.dataset.postId }
+          });
+          if (error) {
+            throw error;
+          }
+
+          post.remove();
+          setAdminStatus("The post and photo were deleted.");
+          synchronizeGalleryCopy();
+          pauseAutoScroll();
+        } catch (error) {
+          console.error("Could not delete the gallery post.", error);
+          const message = error instanceof Error ? error.message : String(error);
+          setAdminStatus(`Could not delete the post: ${message}`);
+          button.disabled = false;
+        }
+      }
+
+      adminSignInToggle.addEventListener("click", () => {
+        adminSignInForm.hidden = !adminSignInForm.hidden;
+        adminSignInToggle.setAttribute("aria-expanded", String(!adminSignInForm.hidden));
+        if (!adminSignInForm.hidden) {
+          setAdminStatus("");
+          adminEmail.focus();
+        }
+      });
+
+      adminSignInCancel.addEventListener("click", () => {
+        adminSignInForm.reset();
+        adminSignInForm.hidden = true;
+        adminSignInToggle.setAttribute("aria-expanded", "false");
+        setAdminStatus("");
+      });
+
+      adminSignInForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!supabaseClient) {
+          setAdminStatus("Admin sign-in is unavailable. Please refresh the page.");
+          return;
+        }
+
+        adminSignInSubmit.disabled = true;
+        setAdminStatus("Signing in...");
+        try {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({
+            email: adminEmail.value.trim(),
+            password: adminPassword.value
+          });
+          if (error) {
+            throw error;
+          }
+          if (data.user?.id !== ADMIN_USER_ID) {
+            const { error: signOutError } = await supabaseClient.auth.signOut();
+            if (signOutError) {
+              throw new Error(
+                `This account is not authorized, and sign-out failed: ${signOutError.message}`
+              );
+            }
+            throw new Error("This Supabase account is not authorized to manage gallery posts.");
+          }
+
+          adminSignInForm.reset();
+          adminSignInForm.hidden = true;
+          adminSignInToggle.setAttribute("aria-expanded", "false");
+          setAdminStatus("Admin signed in.");
+        } catch (error) {
+          console.error("Admin sign-in failed.", error);
+          const message = error instanceof Error ? error.message : String(error);
+          setAdminStatus(`Sign-in failed: ${message}`);
+        } finally {
+          adminSignInSubmit.disabled = false;
+        }
+      });
+
+      adminSignOutButton.addEventListener("click", async () => {
+        if (!supabaseClient) {
+          return;
+        }
+
+        setAdminStatus("Signing out...");
+        try {
+          const { error } = await supabaseClient.auth.signOut();
+          if (error) {
+            throw error;
+          }
+          setAdminStatus("Signed out.");
+        } catch (error) {
+          console.error("Admin sign-out failed.", error);
+          const message = error instanceof Error ? error.message : String(error);
+          setAdminStatus(`Sign-out failed: ${message}`);
+        }
+      });
+
+      galleryGrid.addEventListener("click", async event => {
+        const deleteButton = event.target.closest(".delete-post-button");
+        if (deleteButton && galleryGrid.contains(deleteButton)) {
+          const post = deleteButton.closest(".entry");
+          if (post) {
+            await deleteGalleryPost(post, deleteButton);
+          }
+          return;
+        }
+
         const button = event.target.closest(".reaction-button");
         if (!button || !galleryGrid.contains(button)) {
           return;
@@ -1303,9 +1478,26 @@
       });
 
       const postObserver = new MutationObserver(() => {
+        updateDeleteControls();
         initializeReactionButtons();
         synchronizeGalleryCopy();
       });
+
+      if (supabaseClient) {
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+          const version = ++authStateVersion;
+          if (!session) {
+            applyAuthSession(null);
+            return;
+          }
+          setTimeout(() => {
+            void verifyAdminSession(session, version);
+          }, 0);
+        });
+      } else {
+        adminSignInToggle.disabled = true;
+        setAdminStatus("Admin sign-in is unavailable. Please refresh the page.");
+      }
 
       loadReactionState();
       initializeReactionButtons();
