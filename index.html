@@ -65,34 +65,31 @@
 
 .filter-button {
   width: 100%;
-  min-height: 75px;
-  padding: 10px;
-  background: #ffffff;
-  color: #073b78;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  font-family: Arial, sans-serif;
-  font-size: 15px;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-align: left;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  display: block;
   box-sizing: border-box;
-}
-
-.filter-button.selected {
-  border: 3px solid #ff6574;
-  background: #ffe4e7;
+  transition: transform 0.25s ease;
 }
 
 .filter-art {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  border-radius: 10px;
+  width: 100%;
+  height: auto;
   display: block;
-  object-fit: cover;
+}
+
+.filter-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .camera-preview {
@@ -235,17 +232,11 @@
     gap: 12px;
   }
 
-  .filter-button {
-    min-height: 64px;
-    padding: 8px;
-    gap: 6px;
-    font-size: 12px;
-  }
+}
 
-  .filter-art {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
+@media (hover: hover) and (pointer: fine) {
+  .filter-button:hover {
+    transform: scale(1.04);
   }
 }
 
@@ -283,23 +274,23 @@
       <div class="filter-grid">
 
         <button class="filter-button" onclick="selectFilter('birthday', this)">
-          <img class="filter-art" src="assets/filters/birthday background.png" alt="">
-          Birthday Bash
+          <img class="filter-art" src="assets/filters/birthday button.png" alt="">
+          <span class="filter-label">Birthday Bash</span>
         </button>
 
         <button class="filter-button" onclick="selectFilter('afterhours', this)">
-          <img class="filter-art" src="assets/filters/party background.png" alt="">
-          After Hours
+          <img class="filter-art" src="assets/filters/after hours button.png" alt="">
+          <span class="filter-label">After Hours</span>
         </button>
 
         <button class="filter-button" onclick="selectFilter('festive', this)">
-          <img class="filter-art" src="assets/filters/christmas background.png" alt="">
-          Festive Season
+          <img class="filter-art" src="assets/filters/festive button.png" alt="">
+          <span class="filter-label">Festive Season</span>
         </button>
 
         <button class="filter-button" onclick="selectFilter('ncs', this)">
-          <img class="filter-art" src="assets/filters/NCS background.png" alt="">
-          NCS
+          <img class="filter-art" src="assets/filters/ncs button.png" alt="">
+          <span class="filter-label">NCS</span>
         </button>
 
       </div>
