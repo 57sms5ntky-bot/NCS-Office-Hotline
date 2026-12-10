@@ -51,7 +51,7 @@
 
 .camera-layout {
   display: grid;
-  grid-template-columns: 190px 1fr;
+  grid-template-columns: minmax(150px, calc(26.3% - 23px)) minmax(0, 1fr);
   gap: 25px;
   align-items: start;
   margin-top: 25px;
@@ -201,8 +201,22 @@
   margin-top: 12px;
 }
 
-#handStatus {
+#handStatus,
+#handsStatus,
+#gestureStatus {
   font-size: 13px;
+  line-height: 1.3;
+  margin: 0;
+}
+
+#handStatus:empty {
+  display: none;
+}
+
+.camera-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin-top: 10px;
 }
 
@@ -212,10 +226,18 @@
 }
 
 .section-label {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: bold;
   text-align: left;
+  white-space: nowrap;
   margin-bottom: 12px;
+}
+
+@media (max-width: 760px) {
+  .camera-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -226,12 +248,6 @@
   .booth {
     padding: 20px;
   }
-
-  .camera-layout {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    gap: 12px;
-  }
-
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -241,22 +257,31 @@
 }
 
   </style>
+  <link rel="stylesheet" href="branding.css">
 </head>
-<body>
-  <div class="booth">
-    <h1>OFFICE HOTLINE!</h1>
-    <h2>What's your most controversial office opinion?</h2>
+<body class="booth-page">
+  <div class="site-shell">
+    <header class="site-header">
+      <img class="site-logo-office" src="assets/branding/office hotline logo dark blue.png" alt="Office Hotline">
+      <img class="site-logo-ncs" src="assets/branding/NCS logo.png" alt="NCS">
+    </header>
+
+    <div class="booth">
+    <h1 class="question-heading">
+      <span>TODAY'S BIG QUESTION:</span>
+      <span>What's your most controversial office opinion?</span>
+    </h1>
 
     <button onclick="startRecording()">
-      Tap to Speak
+      TAP TO SPEAK
     </button>
 
-    <p id="status">Ready when you are!</p>
+    <p id="status" aria-live="polite"></p>
 <textarea id="transcript" placeholder="Your message will appear here..."></textarea>
 <br><br>
 
 <button onclick="confirmMessage()">
-  Confirm Message
+  CONFIRM MESSAGE
 </button>
 
 <p id="confirmation"></p>
@@ -273,6 +298,11 @@
 
       <div class="filter-grid">
 
+        <button class="filter-button" onclick="selectFilter('festive', this)">
+          <img class="filter-art" src="assets/filters/festive button.png" alt="">
+          <span class="filter-label">Festive Season</span>
+        </button>
+
         <button class="filter-button" onclick="selectFilter('birthday', this)">
           <img class="filter-art" src="assets/filters/birthday button.png" alt="">
           <span class="filter-label">Birthday Bash</span>
@@ -281,11 +311,6 @@
         <button class="filter-button" onclick="selectFilter('afterhours', this)">
           <img class="filter-art" src="assets/filters/after hours button.png" alt="">
           <span class="filter-label">After Hours</span>
-        </button>
-
-        <button class="filter-button" onclick="selectFilter('festive', this)">
-          <img class="filter-art" src="assets/filters/festive button.png" alt="">
-          <span class="filter-label">Festive Season</span>
         </button>
 
         <button class="filter-button" onclick="selectFilter('ncs', this)">
@@ -311,11 +336,14 @@
 
       <br><br>
 
-      <button id="takePhotoButton" onclick="takePhoto()">Take Photo</button>
-      <p id="handStatus" aria-live="polite">
-        Hand tracking will load after the camera opens.
-      </p>
-      <p id="gestureStatus" aria-live="polite">No gesture detected</p>
+      <button id="takePhotoButton" onclick="takePhoto()">START COUNTDOWN</button>
+      <div class="camera-status">
+        <p id="handStatus" aria-live="polite">
+          Hand tracking will load after the camera opens.
+        </p>
+        <p id="handsStatus" aria-live="polite"></p>
+        <p id="gestureStatus" aria-live="polite">No gesture detected.</p>
+      </div>
 
     </div>
 
@@ -324,7 +352,7 @@
   <div class="photo-submission">
     <canvas id="photo" width="320" height="180"></canvas>
     <button id="submitToGalleryButton" type="button" onclick="submitToGallery()" hidden disabled>
-      Submit to Gallery
+      SUBMIT TO GALLERY
     </button>
     <p id="submissionStatus" aria-live="polite"></p>
     <button
@@ -333,11 +361,12 @@
       onclick="window.location.href='gallery.html'"
       hidden
     >
-      View Digital Gallery
+      VIEW DIGITAL GALLERY
     </button>
   </div>
 
 </div>
+  </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -423,8 +452,7 @@ document.getElementById("transcript").value = words;
   }
 
   confirmedMessage = message;
-  document.getElementById("confirmation").textContent =
-    "Message confirmed! Get ready for your photo!";
+  document.getElementById("confirmation").textContent = "";
     document.getElementById("cameraSection").style.display = "block";
 startCamera();
 }
@@ -515,6 +543,7 @@ async function startCamera() {
 
 function startHandTracking(video) {
   const status = document.getElementById("handStatus");
+  const handsStatus = document.getElementById("handsStatus");
 
   if (!handRecognizerPromise) {
     status.textContent = "Loading hand-tracking model...";
@@ -524,7 +553,8 @@ function startHandTracking(video) {
   handRecognizerPromise
     .then(recognizer => {
       handRecognizer = recognizer;
-      status.textContent = "Hand tracking ready. Show one or two hands.";
+      status.textContent = "";
+      handsStatus.textContent = "No hands detected yet.";
 
       if (handTrackingFrame === null) {
         handTrackingFrame = requestAnimationFrame(() => trackHands(video));
@@ -533,6 +563,7 @@ function startHandTracking(video) {
     .catch(error => {
       handRecognizerPromise = null;
       status.textContent = "Unable to load hand tracking: " + error.message;
+      handsStatus.textContent = "";
       console.error("MediaPipe hand tracking could not start:", error);
     });
 }
@@ -577,15 +608,16 @@ function trackHands(video) {
       const handCount = result.landmarks.length;
       const handWord = handCount === 1 ? "hand" : "hands";
 
-      document.getElementById("handStatus").textContent =
+      document.getElementById("handsStatus").textContent =
         handCount === 0
-          ? "Hand tracking ready. No hands detected yet."
-          : `Hand tracking ready. Detected ${handCount} ${handWord}.`;
+          ? "No hands detected yet."
+          : `Detected ${handCount} ${handWord}.`;
 
       updateGestureStatus(recognizePlannedGesture(result));
     } catch (error) {
       document.getElementById("handStatus").textContent =
         "Hand tracking stopped: " + error.message;
+      document.getElementById("handsStatus").textContent = "";
       console.error("MediaPipe hand tracking failed:", error);
       return;
     }
@@ -727,11 +759,11 @@ function updateGestureStatus(gesture) {
     gestureEffectStartedAt = performance.now() / 1000;
   }
   const gestureLabels = {
-    peaceSign: "One peace sign (Victory)",
-    twoPeaceSigns: "Two peace signs",
+    peaceSign: "One peace sign (Balloons)",
+    twoPeaceSigns: "Two peace signs (Confetti)",
     heart: "Heart shape",
-    thumbsUp: "One thumbs up (Thumb_Up)",
-    twoThumbsUp: "Two thumbs up",
+    thumbsUp: "One thumbs up (Thumb Up)",
+    twoThumbsUp: "Two thumbs up (Stars)",
     thumbsDown: "One thumbs down (Thumb_Down)",
     twoThumbsDown: "Two thumbs down"
   };
@@ -891,7 +923,7 @@ async function submitToGallery() {
     }
 
     photoSubmitted = true;
-    submissionStatus.textContent = "Your photo and message were submitted to the gallery!";
+    submissionStatus.textContent = "";
     document.getElementById("viewGalleryButton").hidden = false;
   } catch (error) {
     console.error("Could not submit the photo to the gallery.", error);
@@ -992,7 +1024,15 @@ function drawGestureArtworkInFrame(context, width, height, gesture, time) {
   const verticalCrop = (240 - logicalHeight) / 2;
   context.save();
   context.translate(0, -verticalCrop * scale);
-  drawGestureArtwork(context, width, scale * 240, gesture, time);
+  drawGestureArtwork(
+    context,
+    width,
+    scale * 240,
+    gesture,
+    time,
+    verticalCrop,
+    verticalCrop + logicalHeight
+  );
   context.restore();
 }
 
@@ -1218,7 +1258,7 @@ function getThumbsUpSprite() {
   return thumbsUpSprite;
 }
 
-function drawGestureArtwork(context, width, height, gesture, time) {
+function drawGestureArtwork(context, width, height, gesture, time, visibleTop, visibleBottom) {
   context.save();
   context.scale(width / 320, height / 240);
 
@@ -1251,14 +1291,27 @@ function drawGestureArtwork(context, width, height, gesture, time) {
     if (elapsed >= 0 && elapsed < STAR_BURST_DURATION) {
       const movementProgress = Math.min(1, elapsed / STAR_BURST_MOVEMENT_DURATION);
       const easedProgress = 1 - (1 - movementProgress) ** 2;
-      const radiusX = 144 * easedProgress;
-      const radiusY = 98 * easedProgress;
+      const starSizes = [28, 21, 25, 30, 18, 23];
+      const [, , sourceWidth, sourceHeight] = STAR_SPRITE_CROP;
+      const largestStarHeight = Math.max(...starSizes) * 0.85;
+      const largestStarWidth = largestStarHeight * sourceWidth / sourceHeight;
+      const starMargin = Math.hypot(largestStarWidth, largestStarHeight) / 2 + 1;
+      const maxRadiusX = Math.min(144, 160 - starMargin, 320 - 160 - starMargin);
+      const maxRadiusY = Math.max(
+        0,
+        Math.min(
+          98,
+          120 - visibleTop - starMargin,
+          visibleBottom - 120 - starMargin
+        )
+      );
+      const radiusX = maxRadiusX * easedProgress;
+      const radiusY = maxRadiusY * easedProgress;
       const fadeProgress = Math.max(
         0,
         (elapsed - STAR_BURST_FADE_START) / (STAR_BURST_DURATION - STAR_BURST_FADE_START)
       );
       const opacity = 1 - fadeProgress;
-      const starSizes = [28, 21, 25, 30, 18, 23];
 
       for (let index = 0; index < 12; index++) {
         const angle = -Math.PI / 2 + index * Math.PI / 6;
@@ -2142,7 +2195,7 @@ function selectFilter(filter, button) {
     context.clearRect(0, 0, overlay.width, overlay.height);
 
     document.getElementById("filterStatus").textContent =
-      "No filter selected.";
+      "Choose a filter to get started!";
     return;
   }
 

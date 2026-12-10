@@ -1015,11 +1015,9 @@
         const hasSession = Boolean(session?.user);
         isAdmin = session?.user?.id === ADMIN_USER_ID;
         adminSignInToggle.hidden = hasSession;
+        adminSignInForm.hidden = hasSession;
+        adminSignInToggle.setAttribute("aria-expanded", "false");
         adminSessionControls.hidden = !hasSession;
-        if (hasSession) {
-          adminSignInForm.hidden = true;
-          adminSignInToggle.setAttribute("aria-expanded", "false");
-        }
         adminSessionLabel.textContent = isAdmin
           ? "Admin signed in"
           : hasSession
